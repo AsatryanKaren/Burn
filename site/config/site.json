@@ -11,7 +11,7 @@
   "site_url": "https://lightarmenia.com",
   "year": 2026,
   "next_year": 2027,
-  "payments_open": false,
+  "payments_open": true,
   "gift_share_percent": 35,
   "show_counter_from": 50,
   "currency_symbol": "֏",
