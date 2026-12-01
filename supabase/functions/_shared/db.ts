@@ -415,6 +415,14 @@ export async function orderCodeForAmeriaOrderId(orderId: number): Promise<string
  * (ameria_pending_attempts, migration 0018), oldest first. Used by
  * ameria-reconcile for buyers who paid but never came back from the bank.
  */
+/** The key pg_cron sends to ameria-reconcile, checked against Vault (migration 0019). */
+export async function ameriaReconcileKeyOk(key: string): Promise<boolean> {
+  if (!/^[0-9a-f]{64}$/.test(key)) return false;
+  const { data, error } = await db().rpc("ameria_reconcile_key_ok", { p_key: key });
+  if (error) throw dbError("ameria_reconcile_key_ok", error);
+  return data === true;
+}
+
 export async function ameriaPendingAttempts(
   minAgeSeconds: number,
   maxAgeHours: number,

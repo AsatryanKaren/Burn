@@ -10,14 +10,15 @@
 // still reports as never paid 45 minutes after it started is abandoned: the
 // order is marked failed and the buyer can pay again.
 //
-// No secret is needed: the answer always comes from the bank, and a global
-// rate limit (2 runs a minute) bounds the bank calls if anyone else calls it.
-// Answers { ok, checked, paid, failed, abandoned, pending, errors } or
+// Only pg_cron may run it: the job sends the `x-reconcile-key` header, a key
+// that lives only in Vault (migration 0019); anything else gets 401 before
+// the global rate limit (2 runs a minute) is touched, so nobody else can use
+// it up. Answers { ok, checked, paid, failed, abandoned, pending, errors } or
 // { ok, skipped }.
 
 import { getConfig } from "../_shared/env.ts";
 import { jsonResponse } from "../_shared/http.ts";
-import { ameriaPendingAttempts } from "../_shared/db.ts";
+import { ameriaPendingAttempts, ameriaReconcileKeyOk } from "../_shared/db.ts";
 import { ameriaSettleDeps } from "../_shared/payments.ts";
 import {
   RECONCILE_BATCH,
@@ -34,6 +35,9 @@ Deno.serve(async (req) => {
     return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
   }
   try {
+    if (!(await ameriaReconcileKeyOk(req.headers.get("x-reconcile-key") ?? ""))) {
+      return jsonResponse({ ok: false, error: "UNAUTHORIZED" }, 401);
+    }
     if (cfg.provider !== "ameria" || !cfg.ameria) return jsonResponse({ ok: true, skipped: "AMERIA_OFF" });
     if (!(await withinRateLimit("ameriaReconcile", "global"))) {
       return jsonResponse({ ok: true, skipped: "RATE_LIMITED" }, 429, { "Retry-After": "60" });

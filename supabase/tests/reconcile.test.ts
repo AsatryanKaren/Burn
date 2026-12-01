@@ -228,6 +228,29 @@ test("migration 0018: helper is service_role only and the cron job calls ameria-
   assert.match(sql, /o\.status = 'pending'/);
 });
 
+test("migration 0019: net.* closed to browser roles, key in Vault, cron sends it", () => {
+  const sql = readFileSync(new URL("../migrations/0019_lockdown_net_reconcile_key.sql", import.meta.url), "utf8");
+  assert.match(sql, /revoke all on all functions in schema net from anon, authenticated, public/);
+  assert.match(sql, /revoke usage on schema net from anon, authenticated/);
+  assert.match(sql, /vault\.create_secret\(/);
+  assert.match(sql, /if not exists \(select 1 from vault\.secrets where name = 'ameria_reconcile_key'\)/);
+  assert.match(sql, /revoke all on function public\.ameria_reconcile_key_ok\(text\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.ameria_reconcile_key_ok\(text\) to service_role/);
+  assert.match(sql, /cron\.schedule\(\s*'ameria-reconcile',\s*'\*\/3 \* \* \* \*'/);
+  assert.match(sql, /'x-reconcile-key', \(select decrypted_secret from vault\.decrypted_secrets where name = 'ameria_reconcile_key'\)/);
+  // The key itself never appears in the repo.
+  assert.doesNotMatch(sql, /[0-9a-f]{64}/);
+});
+
+test("ameria-reconcile checks the key before the rate limit and the bank", () => {
+  const src = readFileSync(new URL("../functions/ameria-reconcile/index.ts", import.meta.url), "utf8");
+  const key = src.indexOf("ameriaReconcileKeyOk(req.headers.get(\"x-reconcile-key\")");
+  assert.ok(key > 0, "key check present");
+  assert.ok(key < src.indexOf("withinRateLimit("), "key before rate limit");
+  assert.ok(key < src.indexOf("ameriaPendingAttempts("), "key before bank lookups");
+  assert.match(src, /401/);
+});
+
 test("config.toml: ameria-reconcile has verify_jwt = false (pg_cron sends no JWT)", () => {
   const toml = readFileSync(new URL("../config.toml", import.meta.url), "utf8");
   assert.match(toml, /\[functions\.ameria-reconcile\]\s*\nverify_jwt = false/);
