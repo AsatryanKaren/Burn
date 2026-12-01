@@ -228,8 +228,9 @@
     var id = row * m.cols + col;
     return isCell(m, id) ? id : -1;
   };
-  P.maxS = function () { return 150; };
-  P.minS = function () { return this.fitS * 0.85; };
+  // Deepest zoom: a plot is 40 px (the app flies to at most 30 px). Deeper showed only empty squares.
+  P.maxS = function () { return 80; };
+  P.minS = function () { return this.fitS * 0.95; };
   P.target = function (wx, wy, s) {
     s = Math.max(this.minS(), Math.min(this.maxS(), s));
     var x = this.W / 2 - wx * s, y = this.H / 2 - wy * s;
@@ -328,13 +329,7 @@
     var ctx = this.static.getContext("2d"), m = this.m, v = this.view, d = DPR(), cpx = m.cell_km * v.s;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, this.W, this.H);
-    // sky
-    var g = ctx.createRadialGradient(this.W * 0.5, this.H * 0.35, 0, this.W * 0.5, this.H * 0.4, Math.max(this.W, this.H) * 0.8);
-    g.addColorStop(0, "#0b1430"); g.addColorStop(1, "#03050c");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = "#fff";
-    this.sky.forEach(function (s) { ctx.globalAlpha = 0.15 + s[3] * 0.45; ctx.fillRect(s[0], s[1], s[2], s[2]); });
-    ctx.globalAlpha = 1;
+    // (the sky is not part of this layer: frame() draws it, see drawSky)
     // land
     ctx.setTransform(d * v.s, 0, 0, d * v.s, d * v.x, d * v.y);
     var G = landGlow(m);
@@ -478,35 +473,74 @@
     var lg = g.createLinearGradient(0, 0, 0, m.height_km);
     lg.addColorStop(0, "#111b36"); lg.addColorStop(1, "#0b1226");
     g.fillStyle = lg; g.fill(m.outlinePath, "evenodd");
+    // Same relief shading as drawStatic, so the two meet without a visible edge mid-gesture.
+    g.save(); g.clip(m.outlinePath);
+    var rg = g.createRadialGradient(m.width_km * 0.45, m.height_km * 0.45, 10, m.width_km * 0.5, m.height_km * 0.5, m.width_km * 0.75);
+    rg.addColorStop(0, "rgba(120,140,200,.06)"); rg.addColorStop(1, "rgba(0,0,0,.35)");
+    g.fillStyle = rg; g.fillRect(0, 0, m.width_km, m.height_km);
+    g.restore();
     g.lineJoin = "round"; g.strokeStyle = "rgba(243,236,224,.13)"; g.lineWidth = 1 / ppk;
     m.provPaths.forEach(function (p) { g.stroke(p); });
     g.fillStyle = "#06132a"; g.fill(m.sevanPath);
     g.strokeStyle = "rgba(233,199,123,.6)"; g.lineWidth = 1.3 / ppk; g.stroke(m.outlinePath);
     if (this.bulkDirty || !this.bulk) this.buildBulk();
-    g.globalCompositeOperation = "lighter";
+    g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.6;
     g.drawImage(this.bulk.c, 0, 0, this.bulk.c.width / this.bulk.ppk, this.bulk.c.height / this.bulk.ppk);
-    g.globalCompositeOperation = "source-over";
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
     this.under = { c: c, ppk: ppk, pad: pad }; this.underDirty = false;
+  };
+
+  // The sky is drawn every frame, apart from the map, and drifts a little with pan and zoom
+  // (parallax): zooming out no longer shows the same fixed wallpaper behind a shrinking map.
+  P.drawSky = function (ctx, d) {
+    var W = this.W, H = this.H, v = this.view;
+    if (!this.skyGrad || this.skyFor !== W + "x" + H) {
+      var g = ctx.createRadialGradient(W * 0.5, H * 0.35, 0, W * 0.5, H * 0.4, Math.max(W, H) * 0.8);
+      g.addColorStop(0, "#0b1430"); g.addColorStop(1, "#03050c");
+      this.skyGrad = g; this.skyFor = W + "x" + H;
+    }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.fillStyle = this.skyGrad; ctx.fillRect(0, 0, W, H);
+    // Stars follow 4% of the pan and spread a little as you zoom in, wrapping round the screen.
+    var z = Math.pow(v.s / (this.fitS || v.s), 0.12), ox = v.x * 0.04, oy = v.y * 0.04, cx = W / 2, cy = H / 2;
+    ctx.fillStyle = "#fff";
+    for (var i = 0; i < this.sky.length; i++) {
+      var st = this.sky[i];
+      var x = ((cx + (st[0] - cx) * z + ox) % W + W) % W, y = ((cy + (st[1] - cy) * z + oy) % H + H) % H;
+      ctx.globalAlpha = 0.15 + st[3] * 0.45; ctx.fillRect(x, y, st[2], st[2]);
+    }
+    ctx.globalAlpha = 1;
   };
 
   P.frame = function (now) {
     var ctx = this.ctx, m = this.m, v = this.view, d = DPR(), t = (now - this.t0) / 1000, LV = this.layerView;
     // While panning, pinching or flying, stretch the last composed picture instead of redrawing the whole
     // map every frame (too slow on phones); redraw properly when the view rests, or every 300 ms meanwhile.
+    // When the picture no longer covers the whole screen (zooming out, panning to an edge), redraw sooner.
+    var covered = LV && LV.s <= v.s + 1e-9 && v.x - LV.x * (v.s / LV.s) <= 0.5 && v.y - LV.y * (v.s / LV.s) <= 0.5 &&
+      v.x - LV.x * (v.s / LV.s) + this.W * (v.s / LV.s) >= this.W - 0.5 && v.y - LV.y * (v.s / LV.s) + this.H * (v.s / LV.s) >= this.H - 0.5;
     var moving = this.dirty && LV && this.layer && this.layer.width === this.c.width && this.layer.height === this.c.height &&
-      (this.anim || now - (this.lastMove || 0) < 150) && now - this.composedAt < 300;
+      (this.anim || now - (this.lastMove || 0) < 150) && now - this.composedAt < (covered ? 300 : 120);
     if (!moving && (this.dirty || this.lightsDirty || !this.layer)) this.compose(now);
     var cpx = m.cell_km * v.s, self = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.c.width, this.c.height);
+    this.drawSky(ctx, d);
     if (moving) {
-      // Under the stretched picture, a small whole-map bitmap fills whatever the picture doesn't cover.
+      // Under the stretched picture, a small whole-map bitmap fills only what the picture doesn't
+      // cover (clipped out, so the land glow is never drawn twice and no rectangle shows).
       if (!this.under || this.underDirty) this.buildUnder();
       var U = this.under, us = d * v.s / U.ppk, k = v.s / LV.s;
-      ctx.fillStyle = "#060a18"; ctx.fillRect(0, 0, this.c.width, this.c.height);
+      var lx = v.x - LV.x * k, ly = v.y - LV.y * k;
+      ctx.save();
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      ctx.beginPath(); ctx.rect(0, 0, this.W, this.H); ctx.rect(lx, ly, this.W * k, this.H * k); ctx.clip("evenodd");
       ctx.setTransform(us, 0, 0, us, d * (v.x - U.pad * v.s), d * (v.y - U.pad * v.s));
       ctx.drawImage(U.c, 0, 0);
-      ctx.setTransform(k, 0, 0, k, (v.x - LV.x * k) * d, (v.y - LV.y * k) * d);
+      ctx.restore();
+      ctx.setTransform(k, 0, 0, k, lx * d, ly * d);
+    } else {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
     ctx.drawImage(this.layer, 0, 0);
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -578,8 +612,10 @@
     c.style.touchAction = "none";
     function pos(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
     c.addEventListener("pointerdown", function (e) {
-      c.setPointerCapture(e.pointerId);
+      // Record the finger first: capture can throw on phones (pointer already taken by the
+      // browser), and a throw here used to leave the finger untracked, so pinch and drag stopped.
       pts.set(e.pointerId, pos(e));
+      try { c.setPointerCapture(e.pointerId); } catch (err) {}
       self.anim = null;
       if (pts.size === 1) down = { p: pos(e), t: performance.now(), moved: 0, last: pos(e) };
       if (pts.size === 2) {

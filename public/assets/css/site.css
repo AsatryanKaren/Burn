@@ -750,3 +750,8 @@ body.is-app .lt-hint { display: none; }
   .pay-state-ok .pay-state-icon, .pay-state-fail .pay-state-icon { animation: none; }
   .pay-state-ok .pay-state-icon path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Map app on phones: a pinch anywhere zooms the map, never the whole page (lists still scroll),
+   and the settlement picker is 16 px so iPhone Safari doesn't zoom the page in when it's tapped. */
+body.is-app { touch-action: pan-x pan-y; }
+@media (pointer: coarse) { .lt-select { font-size: 16px; } }
