@@ -10,7 +10,7 @@
 <div class="flow-page">
   <div class="scene-fixed">
     <div class="scene-poster" aria-hidden="true"></div>
-    <canvas id="gl" class="scene-canvas" aria-hidden="true"></canvas>
+    <canvas id="gl" class="scene-canvas" aria-hidden="true" data-three="{{ asset('vendor/three-r128.min.js') }}" data-scene="{{ asset('js/scene.js') }}"></canvas>
   </div>
   <div class="flow-wrap">
     <div class="result" id="view" aria-live="polite" data-map="{{ asset('data/map.js') }}">
@@ -21,9 +21,8 @@
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block scripts %}
-<script src="{{ asset('vendor/three-r128.min.js') }}" defer></script>
+{# three.js and the fire scene load after the result is on screen (paper.js) #}
 <script src="{{ asset('vendor/gsap-3.12.5.min.js') }}" defer></script>
-<script src="{{ asset('js/scene.js') }}" defer></script>
 <script src="{{ asset('js/site.js') }}" defer></script>
 <script src="{{ asset('js/mapcore.js') }}" defer></script>
 <script src="{{ asset('vendor/qrcode-generator-1.4.4.js') }}" defer></script>

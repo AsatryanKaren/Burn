@@ -251,6 +251,18 @@ test("ameria-reconcile checks the key before the rate limit and the bank", () =>
   assert.match(src, /401/);
 });
 
+test("migration 0020: keep-warm pings the after-payment functions with DELETE every minute", () => {
+  const sql = readFileSync(new URL("../migrations/0020_keep_warm.sql", import.meta.url), "utf8");
+  assert.match(sql, /cron\.schedule\(\s*'keep-warm',\s*'\* \* \* \* \*'/);
+  assert.match(sql, /net\.http_delete\(url := '[^']+\/functions\/v1\/pay-return-ameria'/);
+  assert.match(sql, /net\.http_delete\(url := '[^']+\/functions\/v1\/order-status'/);
+  // DELETE must stay a no-op for both: refused before any work.
+  const ret = readFileSync(new URL("../functions/pay-return-ameria/index.ts", import.meta.url), "utf8");
+  assert.match(ret, /if \(req\.method !== "GET" && req\.method !== "POST"\) \{\s*return new Response\("Method not allowed", \{ status: 405/);
+  const status = readFileSync(new URL("../functions/order-status/index.ts", import.meta.url), "utf8");
+  assert.match(status, /browserEndpoint\(\["GET"\]/);
+});
+
 test("config.toml: ameria-reconcile has verify_jwt = false (pg_cron sends no JWT)", () => {
   const toml = readFileSync(new URL("../config.toml", import.meta.url), "utf8");
   assert.match(toml, /\[functions\.ameria-reconcile\]\s*\nverify_jwt = false/);

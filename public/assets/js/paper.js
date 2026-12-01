@@ -8,7 +8,34 @@
   "use strict";
   var A = window.APP, D = A.D, t = A.t, esc = A.esc;
   var view = document.getElementById("view");
-  var scene = A.mountScene({ layout: "hero" });
+  // The fire behind the result is decoration: three.js and the scene load only once the result
+  // is on screen, so the buyer sees "paid" first and the ~200 KB and 3D setup come after.
+  var scene = null, sceneReady = null, sceneAsked = false, flareWhenReady = false;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
+    });
+  }
+  function whenScene() {
+    if (!sceneReady) {
+      var gl = document.getElementById("gl");
+      sceneReady = !gl || !gl.getAttribute("data-scene") ? Promise.resolve(null)
+        : (window.THREE ? Promise.resolve() : loadScript(gl.getAttribute("data-three")))
+          .then(function () { return window.FireScene ? null : loadScript(gl.getAttribute("data-scene")); })
+          .then(function () {
+            scene = A.mountScene({ layout: "hero" });
+            if (scene && flareWhenReady) scene.flare(0.8);
+            return scene;
+          })
+          .catch(function () { return null; });
+    }
+    return sceneReady;
+  }
+  function sceneSoon() {
+    if (sceneAsked) return;
+    sceneAsked = true;
+    if (window.requestIdleCallback) window.requestIdleCallback(whenScene, { timeout: 1500 }); else setTimeout(whenScene, 300);
+  }
 
   function codeFromUrl() {
     var q = new URLSearchParams(location.search).get("c");
@@ -124,18 +151,22 @@
     // Story and copied links point to the public home page with the number, never to this private page
     // (except "For a friend", where the link is meant for the friend).
     var shareUrl = isGift ? privateUrl : publicUrl(o.burn_number);
-    document.getElementById("shareBtn").addEventListener("click", function () { A.shareStory(scene, o.burn_number, shareUrl); });
+    document.getElementById("shareBtn").addEventListener("click", function () {
+      whenScene().then(function (s) { if (s) A.shareStory(s, o.burn_number, shareUrl); });
+    });
     document.getElementById("copyBtn").addEventListener("click", function () { A.copy(shareUrl); });
     document.getElementById("replayBtn").addEventListener("click", function () { playBurn(o); });
   }
 
   function playBurn(o) {
-    if (!scene) { showBurned(o); return; }
     view.style.visibility = "hidden";
-    scene.burnPaper({
-      text: o.text || "",
-      onCatch: function () { if (window.FireScene) window.FireScene.Sound.whoosh(); }
-    }).then(function () { view.style.visibility = ""; showBurned(o); });
+    whenScene().then(function (s) {
+      if (!s) { view.style.visibility = ""; showBurned(o); return; }
+      s.burnPaper({
+        text: o.text || "",
+        onCatch: function () { if (window.FireScene) window.FireScene.Sound.whoosh(); }
+      }).then(function () { view.style.visibility = ""; showBurned(o); });
+    });
   }
 
 
@@ -209,7 +240,7 @@
       var fromBank = false;
       try { fromBank = sessionStorage.getItem("justPaid") === code; if (fromBank) sessionStorage.removeItem("justPaid"); } catch (e) {}
       lightView(o, o.status === "paid", fromBank || result === "success");
-      if (o.status === "paid" && scene) scene.flare(0.8);
+      if (o.status === "paid") { if (scene) scene.flare(0.8); else flareWhenReady = true; }
     } else if (o.status === "paid") {
       clearTimeout(pollTimer);
       var just = null;
@@ -235,6 +266,7 @@
       simple("paper.notfound_t", "paper.notfound_d");
     }
     lastStatus = o.status;
+    sceneSoon();
   }
 
   function load() {

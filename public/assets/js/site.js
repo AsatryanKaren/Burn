@@ -159,8 +159,9 @@
       a.addEventListener("click", function () { try { localStorage.setItem("lang", a.getAttribute("hreflang")); } catch (e) {} });
     });
     var sb = document.getElementById("soundBtn");
-    if (sb && window.FireScene) {
+    if (sb) {
       sb.addEventListener("click", function () {
+        if (!window.FireScene) return;  // the result page loads the fire a moment after the page
         var on = window.FireScene.Sound.toggle();
         sb.setAttribute("aria-pressed", String(on));
         sb.setAttribute("aria-label", on ? sb.getAttribute("data-label-on") : sb.getAttribute("data-label-off"));
