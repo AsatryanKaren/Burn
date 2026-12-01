@@ -31,3 +31,53 @@ body.admin { overflow-x: hidden; font-size: 15px; }
 .pill.pending, .pill.awaiting_launch { color: var(--flame); border-color: rgba(255,196,107,.4); }
 .pill.failed, .pill.rejected, .pill.refunded, .pill.hidden { color: var(--danger); border-color: rgba(255,155,122,.4); }
 .empty { color: var(--muted); padding: 30px 0; }
+
+/* ---------- Transactions: globe in the centre, failed left, successful right ---------- */
+.tx-stage { position: relative; display: grid; grid-template-columns: minmax(240px, 300px) 1fr minmax(240px, 300px); gap: 18px; min-height: min(78vh, 760px); }
+.tx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.tx-side { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; max-height: min(78vh, 760px); border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: rgba(17,24,41,.72); }
+.tx-side-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.tx-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.tx-side.ok .tx-side-head { color: var(--ok); }
+.tx-side.bad .tx-side-head { color: var(--danger); }
+.tx-side-head b { color: var(--text); font-weight: 600; }
+.tx-n { margin-left: auto; font-family: var(--serif); font-size: 22px; font-variant-numeric: tabular-nums; }
+.tx-q { padding: 8px 11px; font-size: 13.5px; }
+.tx-list { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; min-height: 0; flex: 1; padding-right: 2px; }
+.tx-card { border: 1px solid var(--line); border-radius: 11px; background: rgba(4,6,13,.55); transition: border-color .3s var(--ease), background .3s var(--ease); }
+.tx-card.ok { border-left: 3px solid rgba(159,220,171,.7); }
+.tx-card.bad { border-left: 3px solid rgba(255,155,122,.7); }
+.tx-card:hover, .tx-card.open { border-color: var(--line-2); background: rgba(255,255,255,.04); }
+.tx-head { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; width: 100%; padding: 9px 11px; }
+.tx-head:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; border-radius: 10px; }
+.tx-amt { grid-row: 1 / 3; align-self: center; font-family: var(--serif); font-size: 17px; font-variant-numeric: tabular-nums; }
+.tx-code { font-size: 12.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; }
+.tx-ago { font-size: 12px; color: var(--dim); text-align: right; }
+.tx-code .pill { font-family: var(--sans); font-size: 10.5px; padding: 0 6px; margin-left: 4px; }
+.tx-detail { padding: 2px 11px 11px; display: grid; gap: 5px; font-size: 13px; animation: txOpen .25s var(--ease); }
+.tx-detail > div { display: flex; gap: 8px; overflow-wrap: anywhere; }
+.tx-detail span { color: var(--dim); min-width: 62px; }
+.tx-detail code { font-size: 12px; }
+.tx-links { margin-top: 4px; flex-wrap: wrap; }
+.tx-empty { color: var(--muted); font-size: 13.5px; text-align: center; padding: 26px 6px; }
+.tx-card.arrive { animation: txArrive 1.4s var(--ease); }
+.tx-side.ok .tx-card.arrive { --glow: 159,220,171; }
+.tx-side.bad .tx-card.arrive { --glow: 255,155,122; }
+@keyframes txArrive { 0% { transform: translateY(-6px) scale(.97); box-shadow: 0 0 0 0 rgba(var(--glow),.0); } 25% { transform: none; box-shadow: 0 0 22px 2px rgba(var(--glow),.45); } 100% { box-shadow: 0 0 0 0 rgba(var(--glow),0); } }
+@keyframes txOpen { from { opacity: 0; transform: translateY(-4px); } }
+.tx-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; }
+.tx-globe { flex: 1; width: 100%; min-height: 300px; }
+.tx-kpis { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 460px); }
+.tx-kpis > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; background: rgba(17,24,41,.72); }
+.tx-kpis .v { font-family: var(--serif); font-size: 20px; font-variant-numeric: tabular-nums; }
+.tx-kpis .k { font-size: 12px; color: var(--muted); }
+.tx-refresh { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--dim); }
+.tx-bar { width: 90px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tx-bar i { display: block; height: 100%; background: var(--flame); transform-origin: left; transform: scaleX(0); }
+@media (max-width: 900px) {
+  .tx-stage { grid-template-columns: 1fr; min-height: 0; }
+  .tx-center { order: -1; }
+  .tx-globe { min-height: 280px; }
+  .tx-side { max-height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) { .tx-card.arrive, .tx-detail { animation: none; } }

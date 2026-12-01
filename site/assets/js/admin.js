@@ -43,17 +43,19 @@
   });
   $("logout").addEventListener("click", function () {
     token = null; try { sessionStorage.removeItem("adminToken"); } catch (e) {}
-    ["overview", "moderation", "orders", "export"].forEach(function (s) { $(s).hidden = true; });
+    ["overview", "tx", "moderation", "orders", "export"].forEach(function (s) { $(s).hidden = true; });
+    if (window.AdminTx) window.AdminTx.reset();
     signedIn(false);
   });
 
   /* ---------- tabs ---------- */
   function show(tab) {
-    ["overview", "moderation", "orders", "export"].forEach(function (s) { $(s).hidden = s !== tab; });
+    ["overview", "tx", "moderation", "orders", "export"].forEach(function (s) { $(s).hidden = s !== tab; });
     document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tab") === tab)); });
     if (tab === "overview") call("stats").then(renderStats).catch(onErr);
     if (tab === "moderation") loadModeration();
     if (tab === "orders") loadOrders(true);
+    if (window.AdminTx) window.AdminTx.show(tab === "tx");
   }
   document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
   function onErr(err) {
@@ -175,6 +177,9 @@
       }).catch(onErr);
     });
   });
+
+  // Shared with the Transactions tab (admin-tx.js).
+  window.AdminAPI = { D: D, call: call, esc: esc, fmt: fmt, when: when, onErr: onErr };
 
   if (token) call("stats").then(function (s) { signedIn(true); renderStats(s); }).catch(function () { token = null; signedIn(false); });
   else signedIn(false);

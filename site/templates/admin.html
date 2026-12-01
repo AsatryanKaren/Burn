@@ -15,6 +15,7 @@
   <strong>{{ cfg.brand.name.en }} · Admin</strong>
   <nav class="adm-tabs" id="tabs" hidden>
     <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
+    <button type="button" data-tab="tx" aria-pressed="false">Transactions</button>
     <button type="button" data-tab="moderation" aria-pressed="false">Moderation</button>
     <button type="button" data-tab="orders" aria-pressed="false">Orders</button>
     <button type="button" data-tab="export" aria-pressed="false">Export</button>
@@ -33,6 +34,31 @@
 
   <section id="overview" hidden>
     <div class="adm-grid" id="statsGrid"></div>
+  </section>
+
+  <section id="tx" hidden>
+    <div class="tx-stage" id="txStage">
+      <canvas id="txCanvas" class="tx-canvas" aria-hidden="true"></canvas>
+      <div class="tx-side bad">
+        <div class="tx-side-head"><span class="tx-dot"></span><b>Failed</b><span class="tx-n" id="txBadCount">0</span></div>
+        <input class="input tx-q" id="txQbad" type="search" placeholder="Search code, email, amount" aria-label="Search failed payments">
+        <div class="tx-list" id="txListBad"></div>
+      </div>
+      <div class="tx-center">
+        <div class="tx-globe" id="txGlobe"></div>
+        <div class="tx-kpis">
+          <div><span class="v" id="txRevenue">0 ֏</span><span class="k">Revenue</span></div>
+          <div><span class="v" id="txRate">—</span><span class="k">Success rate</span></div>
+          <div><span class="v" id="txWait">0</span><span class="k">Paying now</span></div>
+        </div>
+        <div class="tx-refresh"><span class="tx-bar"><i id="txBar"></i></span><span id="txNext">…</span><button type="button" class="btn btn-ghost btn-sm" id="txNow">Refresh</button></div>
+      </div>
+      <div class="tx-side ok">
+        <div class="tx-side-head"><span class="tx-dot"></span><b>Successful</b><span class="tx-n" id="txOkCount">0</span></div>
+        <input class="input tx-q" id="txQok" type="search" placeholder="Search code, email, amount" aria-label="Search successful payments">
+        <div class="tx-list" id="txListOk"></div>
+      </div>
+    </div>
   </section>
 
   <section id="moderation" hidden>
@@ -62,5 +88,6 @@
   </section>
 </main>
 <script src="{{ asset('js/admin.js') }}" defer></script>
+<script src="{{ asset('js/admin-tx.js') }}" defer></script>
 </body>
 </html>
