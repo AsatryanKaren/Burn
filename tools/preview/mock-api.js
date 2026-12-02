@@ -41,7 +41,7 @@
       if (path === "/rest/v1/rpc/get_fire_feed") return json([]);
       if (path === "/rest/v1/rpc/get_map") {
         var l = lit().concat(mine().map(function (o) { return [o.cell_id, ICONS.indexOf(o.light_icon), COLORS.indexOf(o.light_color), 0]; }));
-        var warmList = l.slice(0, 400).filter(function (x, i) { return hash(x[0] + 3) < 0.12; }).map(function (x) { return [x[0], (warm[x[0]] || 0) + Math.floor(hash(x[0] + 9) * 140)]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 30);
+        var warmList = l.slice(0, 400).filter(function (x, i) { return hash(x[0] + 3) < 0.12; }).map(function (x) { var n = ["Անի","Արամ","Մարիամ","Դավիթ","Լիլիթ","Նարեկ","Գոհար","Տիգրան"]; return [x[0], (warm[x[0]] || 0) + Math.floor(hash(x[0] + 9) * 140), hash(x[0] + 5) < 0.75 ? n[Math.floor(hash(x[0] + 7) * n.length)] : null]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 30);
         return json({ lit: l, held: [], total: (window.MAP_DATA && window.MAP_DATA.count) || 111111, lit_count: l.length, warm: warmList });
       }
       if (path === "/rest/v1/rpc/get_cell") {

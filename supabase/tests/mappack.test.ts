@@ -78,3 +78,17 @@ test("migration 0012: get_map returns packed lists, keeps the other keys and gra
   assert.match(body, /replace\(encode\([\s\S]*'base64'\), E'\\n', ''\)/);
   assert.match(sql, /grant execute on function public\.get_map\(\) to anon, authenticated, service_role;/);
 });
+
+test("migration 0021: warm entries carry the owner's name, approved only, rest of get_map as 0012", () => {
+  const sql = readFileSync(new URL("../migrations/0021_warm_names.sql", import.meta.url), "utf8");
+  const old = readFileSync(new URL("../migrations/0012_map_packed.sql", import.meta.url), "utf8");
+  assert.match(sql, /case when o\.moderation = 'approved' then o\.light_signature end as signature/);
+  assert.match(sql, /json_build_array\(cell_id, warmth, signature\) order by warmth desc, cell_id/);
+  assert.match(sql, /join public\.orders o on o\.id = lit\.order_id/);
+  assert.match(sql, /grant execute on function public\.get_map\(\) to anon, authenticated, service_role;/);
+  // lit_packed, held_packed, total, lit_count, by_province are byte-for-byte the 0012 ones
+  for (const key of ["'lit_packed'", "'held_packed'", "'total'", "'lit_count'", "'by_province'"]) {
+    const grab = (s: string) => s.slice(s.indexOf(key), s.indexOf("\n    '", s.indexOf(key) + 1));
+    assert.equal(grab(sql), grab(old), key);
+  }
+});

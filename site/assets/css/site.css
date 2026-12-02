@@ -621,6 +621,10 @@ body.is-app .lt-hint { display: none; }
 .app-row-main b { font-family: var(--serif); font-weight: 600; font-size: 1rem; }
 .app-row-main b i { font-style: normal; color: var(--dim); margin-right: 4px; }
 .app-row-main span { font-size: 12.5px; color: var(--muted); }
+.app-rank { flex: none; min-width: 1.1em; font-family: var(--serif); font-weight: 600; color: var(--dim); text-align: right; }
+.app-ico { flex: none; width: 34px; height: 34px; display: inline-flex; }
+.app-ico canvas { width: 34px; height: 34px; }
+.app-row-main b, .app-row-main span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-warm { color: #ff7a8a; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #fireForm:not([hidden]), #fireNeed:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
 .app-paper { transform: none; }

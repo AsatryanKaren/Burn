@@ -63,9 +63,18 @@
   function renderTop() {
     var warm = (state.lastMap && state.lastMap.warm) || [];
     $("topEmpty").hidden = warm.length > 0;
-    $("topList").innerHTML = warm.slice(0, 30).map(function (w, i) {
-      return row(w[0], '<span class="app-warm">❤ ' + A.fmt(w[1]) + '</span><button type="button" class="btn btn-ghost btn-sm" data-act="visit">' + esc(t("app.visit")) + "</button>").replace('<b>', '<b><i>' + (i + 1) + "</i> ");
+    // Row: rank, the owner's map icon, their name (approved only, from get_map; else the place), the place below.
+    var list = warm.slice(0, 30);
+    $("topList").innerHTML = list.map(function (w, i) {
+      var id = w[0], name = typeof w[2] === "string" && w[2].trim() ? w[2].trim() : "", place = placeTitle(id);
+      return '<div class="app-row" data-id="' + id + '"><span class="app-rank">' + (i + 1) + '</span><span class="app-ico" aria-hidden="true"></span>' +
+        '<button type="button" class="app-row-main" data-act="show"><b>' + esc(name || place) + "</b>" + (name ? "<span>" + esc(place) + "</span>" : "") + "</button>" +
+        '<span class="app-warm">❤ ' + A.fmt(w[1]) + '</span><button type="button" class="btn btn-ghost btn-sm" data-act="visit">' + esc(t("app.visit")) + "</button></div>";
     }).join("");
+    $("topList").querySelectorAll(".app-ico").forEach(function (el, i) {
+      var L = view && view.lights.get(list[i][0]);
+      if (L) el.appendChild(MC.iconCanvas(MC.ICONS[L.i] || "star", MC.COLORS[L.c] || "amber", 34));
+    });
   }
   ["topList"].forEach(function (lid) {
     $(lid).addEventListener("click", function (e) {
@@ -222,7 +231,8 @@
     A.shareCanvas(card, "light-" + id + ".png", cellUrl(id));
   }
 
-  function placeTitle(id) { var tn = MC.townName(m, id, lang); return tn ? MC.provName(m, id, lang) + " · " + tn : MC.provName(m, id, lang); }
+  // "Տավուշ · Դիլիջան"; just "Երևան" when the town and the province are the same.
+  function placeTitle(id) { var p = MC.provName(m, id, lang), tn = MC.townName(m, id, lang); return tn && tn !== p ? p + " · " + tn : p; }
 
   /* ---------- the room of the plot being designed (draft kept per plot in this browser) ---------- */
   function roomKey(id) { return "room:" + id; }
