@@ -7,6 +7,9 @@
 //             is the buyer's own signature)
 //   pending — everything else; a human approves before the text can appear
 //             publicly (moderation = 'approved').
+//             A room's text with a name in it ("Narek and Narine's house") is
+//             pending with reason auto:name: a person approves it, even with
+//             AUTO_APPROVE, instead of it being hidden outright.
 //
 // Lists live in moderation-data.ts.
 
@@ -29,6 +32,8 @@ export interface ModerationFields {
   recipient_name?: string | null;
   /** A light's signature: public, but it is the buyer's own name, so names don't hide it. */
   light_signature?: string | null;
+  /** A light (room): a name in its text goes to review instead of being hidden. */
+  room?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -248,11 +253,15 @@ export function moderate(fields: ModerationFields): ModerationResult {
   }
 
   // recipient_name is never shown publicly, so only text and wish matter here.
+  let named = false;
   for (const f of [fields.text, fields.wish_text ?? ""]) {
     if (!f) continue;
     const contact = detectContact(f);
     if (contact) return { decision: "hidden", reason: `auto:${contact}` };
-    if (findName(f)) return { decision: "hidden", reason: "auto:name" };
+    if (findName(f)) {
+      if (!fields.room) return { decision: "hidden", reason: "auto:name" };
+      named = true;
+    }
   }
 
   // The signature is public: contact data hides it, a first name does not.
@@ -261,7 +270,8 @@ export function moderate(fields: ModerationFields): ModerationResult {
     if (contact) return { decision: "hidden", reason: `auto:signature_${contact}` };
   }
 
-  return { decision: "pending", reason: null };
+  // A room named after people: a person looks before it is public.
+  return { decision: "pending", reason: named ? "auto:name" : null };
 }
 
 /**
@@ -269,6 +279,7 @@ export function moderate(fields: ModerationFields): ModerationResult {
  * automatic checks found nothing in are approved right away.
  */
 export function initialModeration(result: ModerationResult, autoApprove: boolean): ModerationStatus {
-  if (result.decision === "pending" && autoApprove) return "approved";
+  // Only texts the checks found nothing in; auto:name always waits for a person.
+  if (result.decision === "pending" && result.reason === null && autoApprove) return "approved";
   return result.decision;
 }

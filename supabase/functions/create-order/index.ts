@@ -54,7 +54,7 @@ Deno.serve(browserEndpoint(["POST"], cfg.cors, async (req) => {
   const paper: OrderInput | null = light ? null : input as OrderInput;
 
   const mod = light
-    ? moderate({ text: light.text, light_signature: light.light_signature })
+    ? moderate({ text: light.text, light_signature: light.light_signature, room: true })
     : moderate({ text: paper!.text, wish_text: paper!.wish_text, recipient_name: paper!.recipient_name });
   if (mod.decision === "rejected") {
     if (mod.field === "signature") {

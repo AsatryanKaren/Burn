@@ -125,6 +125,19 @@ test("light message moderation is the same as papers", () => {
   assert.equal(initialModeration(moderate({ text: "light", light_signature: "Karen" }), true), "approved");
 });
 
+test("a room's text with names goes to review, not hidden, even with AUTO_APPROVE", () => {
+  const m = moderate({ text: "Narek and Narine’s house", light_signature: "Narek", room: true });
+  assert.equal(m.decision, "pending");
+  assert.equal(m.reason, "auto:name");
+  assert.equal(initialModeration(m, true), "pending");
+  assert.equal(initialModeration(m, false), "pending");
+  // contact data in a room's text is still hidden
+  assert.equal(moderate({ text: "Narek 093 12 34 56", light_signature: "Narek", room: true }).decision, "hidden");
+  assert.equal(moderate({ text: "fuck Narek", light_signature: "Narek", room: true }).decision, "rejected");
+  // a clean room text is still approved with AUTO_APPROVE
+  assert.equal(initialModeration(moderate({ text: "Our warm house", light_signature: "Narek", room: true }), true), "approved");
+});
+
 test("a light needs a name or nickname and an email", () => {
   const { light_signature: _omit, ...noName } = base;
   assert.equal(errCode(validateOrderInput(noName, opt)), "SIGNATURE_REQUIRED");
