@@ -6,6 +6,7 @@
 
   var ICONS = ["tree", "home", "candle", "star", "gift", "pomegranate"];
   var COLORS = ["amber", "red", "green", "white", "blue", "violet"];
+  var SPARKS = 160; // lights sparkling at once, at most (see sparkle())
   var HEX = { amber: "#ffc46b", red: "#ff6b57", green: "#74e6a0", white: "#fff4e2", blue: "#7cc2ff", violet: "#c7a0ff" };
   var SANS = null;
   function sans() { if (!SANS) SANS = getComputedStyle(document.documentElement).getPropertyValue("--sans") || "sans-serif"; return SANS; }
@@ -286,9 +287,14 @@
     this.lights = next;
     this.held = new Set((held || []).filter(function (id) { return isCell(self.m, id); }));
     if (animateNew !== false) fresh.forEach(function (id) { self.flares.push({ id: id, t: now }); });
-    var ids = Array.from(next.keys()), sp = [];
-    for (var k = 0; k < Math.min(160, ids.length); k++) sp.push(ids[Math.floor(hash(k * 13.7 + ids.length) * ids.length)]);
-    this.sparks = sp;
+    // Sparkle pool: frame() draws from it at random (see sparkle()). The map reloads every
+    // 10–15 s: with one slot per light, a light keeps its slot (and its rhythm) across reloads,
+    // so nothing switches off mid-glow; new lights get a fresh slot.
+    this.sparkIds = Array.from(next.keys());
+    if (this.sparkIds.length <= SPARKS) {
+      var had = new Map(); (this.sparks || []).forEach(function (S) { had.set(S.id, S); });
+      this.sparks = this.sparkIds.map(function (id) { return had.get(id) || null; });
+    }
     this.lightsDirty = true; this.bulkDirty = true; this.underDirty = true; this.loadedOnce = true; this.start();
     return fresh;
   };
@@ -512,6 +518,51 @@
     ctx.globalAlpha = 1;
   };
 
+  // Sparkles. Up to SPARKS lights glow brighter for one breath (1.6–3.8 s), then the slot
+  // pauses and takes another light. With SPARKS lights or fewer, every light has its own
+  // slot, so every room sparkles, each at its own random rhythm. With more, each new breath
+  // goes to a truly random light (Math.random, different on every visit), preferring one on
+  // screen, so the cost stays the same at 100 000 rooms and everyone gets a turn.
+  P.sparkle = function (ctx, t, cpx) {
+    var ids = this.sparkIds, n = ids ? ids.length : 0, m = this.m, v = this.view, self = this;
+    if (!n) return;
+    var one = n <= SPARKS, slots = one ? n : SPARKS;
+    if (!this.sparks || this.sparks.length !== slots) this.sparks = new Array(slots).fill(null);
+    for (var i = 0; i < slots; i++) {
+      if (this.sparks[i]) continue;
+      var dur = 1.6 + Math.random() * 2.2;
+      // start anywhere in a breath or its pause, so they don't all begin together
+      this.sparks[i] = { id: one ? ids[i] : pick(), t0: t - Math.random() * (dur + 2.5), dur: dur };
+    }
+    function onScreen(id) {
+      var cx = (id % m.cols + 0.5) * m.cell_km * v.s + v.x, cy = (Math.floor(id / m.cols) + 0.5) * m.cell_km * v.s + v.y;
+      return cx >= -30 && cy >= -30 && cx <= self.W + 30 && cy <= self.H + 30;
+    }
+    function pick() {
+      var id = ids[Math.floor(Math.random() * n)];
+      for (var tries = 0; tries < 8 && !onScreen(id); tries++) id = ids[Math.floor(Math.random() * n)];
+      return id;
+    }
+    ctx.globalCompositeOperation = "lighter";
+    this.sparks.forEach(function (S, i) {
+      var ph = (t - S.t0) / S.dur;
+      if (ph >= 1) {
+        // the breath is over: rest 0.3–2.5 s, then a new rhythm (and, with many lights, a new light)
+        S.dur = 1.6 + Math.random() * 2.2; S.t0 = t + 0.3 + Math.random() * 2.2;
+        S.id = one ? ids[i] : pick();
+        return;
+      }
+      if (ph <= 0) return;
+      var L = self.lights.get(S.id); if (!L || !onScreen(S.id)) return;
+      var k = Math.sin(ph * Math.PI);
+      var cx = (S.id % m.cols + 0.5) * m.cell_km * v.s + v.x, cy = (Math.floor(S.id / m.cols) + 0.5) * m.cell_km * v.s + v.y;
+      var R = Math.max(L.b ? 9 : 4.5, cpx * (L.b ? 1.9 : 1.1));
+      ctx.globalAlpha = k * 0.56;
+      ctx.drawImage(glowSprite(COLORS[L.c] || "amber"), cx - R, cy - R, R * 2, R * 2);
+    });
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  };
+
   P.frame = function (now) {
     var ctx = this.ctx, m = this.m, v = this.view, d = DPR(), t = (now - this.t0) / 1000, LV = this.layerView;
     // While panning, pinching or flying, stretch the last composed picture instead of redrawing the whole
@@ -545,20 +596,8 @@
     ctx.drawImage(this.layer, 0, 0);
     ctx.setTransform(d, 0, 0, d, 0, 0);
 
-    // sparkles: a rotating handful of lights brightens and fades
-    if (this.sparks && this.sparks.length) {
-      ctx.globalCompositeOperation = "lighter";
-      this.sparks.forEach(function (id) {
-        var L = self.lights.get(id); if (!L) return;
-        var k = Math.sin(t * (0.8 + hash(id + 9) * 1.2) + hash(id) * 6.283); if (k <= 0.2) return;
-        var cx = (id % m.cols + 0.5) * m.cell_km * v.s + v.x, cy = (Math.floor(id / m.cols) + 0.5) * m.cell_km * v.s + v.y;
-        if (cx < -30 || cy < -30 || cx > self.W + 30 || cy > self.H + 30) return;
-        var R = Math.max(L.b ? 9 : 4.5, cpx * (L.b ? 1.9 : 1.1));
-        ctx.globalAlpha = (k - 0.2) * 0.7;
-        ctx.drawImage(glowSprite(COLORS[L.c] || "amber"), cx - R, cy - R, R * 2, R * 2);
-      });
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-    }
+    // sparkles: lights brighten and fade at random (see sparkle())
+    this.sparkle(ctx, t, cpx);
 
     // flares for new lights
     this.flares = this.flares.filter(function (f) {
