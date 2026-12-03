@@ -11,7 +11,12 @@ export type RoomAction = (typeof ROOM_ACTIONS)[number];
 export interface WarmthInput {
   cell_id: number;
   action: RoomAction;
+  /** visit only: the browser's random visitor id (16–64 of A-Z a-z 0-9 _ -), when sent and well-formed. */
+  visitor?: string;
 }
+
+/** A browser visitor id as the page makes it (roomui.js): anything else is ignored. */
+export const VISITOR_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /**
  * Body { cell_id, action: "warm" | "visit" }. Checks in this order:
@@ -30,7 +35,10 @@ export function validateWarmthInput(body: unknown): Result<WarmthInput> {
   if (typeof b.action !== "string" || !(ROOM_ACTIONS as readonly string[]).includes(b.action)) {
     return { ok: false, code: ErrorCode.ACTION_INVALID, message: 'action must be "warm" or "visit".' };
   }
-  return { ok: true, value: { cell_id, action: b.action as RoomAction } };
+  const value: WarmthInput = { cell_id, action: b.action as RoomAction };
+  // A missing or odd visitor id is not an error: the function falls back to the IP hash.
+  if (value.action === "visit" && typeof b.visitor === "string" && VISITOR_RE.test(b.visitor)) value.visitor = b.visitor;
+  return { ok: true, value };
 }
 
 /** The rate limit (LIMITS in ratelimit.ts) each action counts against. */

@@ -179,3 +179,58 @@ test("migration 0011: functions are service_role only, get_cell/get_map stay pub
     assert.ok(sql.includes(`'${key}',`), key);
   }
 });
+
+// ---------------------------------------------------------------------------
+// 0022: a visit counts once per visitor per room
+// ---------------------------------------------------------------------------
+
+test("visit input: a well-formed visitor id is kept, anything else ignored", () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  assert.deepEqual(validateWarmthInput({ cell_id: 5, action: "visit", visitor: id }), {
+    ok: true,
+    value: { cell_id: 5, action: "visit", visitor: id },
+  });
+  for (const bad of ["short", "x".repeat(65), "has space 0123456789", "<script>0123456789</script>", 123, null, ["a"]]) {
+    const r = validateWarmthInput({ cell_id: 5, action: "visit", visitor: bad });
+    assert.deepEqual(r, { ok: true, value: { cell_id: 5, action: "visit" } }, String(bad));
+  }
+  // warm never carries a visitor (it counts by IP hash)
+  assert.deepEqual(validateWarmthInput({ cell_id: 5, action: "warm", visitor: id }), {
+    ok: true,
+    value: { cell_id: 5, action: "warm" },
+  });
+});
+
+test("visit answer: 'already' from 0022 is accepted and not passed on", () => {
+  assert.deepEqual(warmthDecision("visit", { ok: true, visits: 4, already: true }), { ok: true, body: { ok: true, visits: 4 } });
+  assert.equal(warmthDecision("visit", { ok: false, error: "INVALID_ARGS" }).ok, false);
+});
+
+test("migration 0022: one visit per visitor, log cleared on a new owner, service_role only", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../migrations/0022_unique_visits.sql", import.meta.url), "utf8");
+  assert.match(sql, /primary key \(cell_id, visitor\)/);
+  assert.match(sql, /check \(visitor ~ '\^\[0-9a-f\]\{64\}\$'\)/);
+  assert.match(sql, /on conflict \(cell_id, visitor\) do nothing;\s*get diagnostics v_inserted = row_count;\s*if v_inserted = 1 then\s*update public\.room_stats\s*set visits = visits \+ 1/);
+  // prepare keeps 0011's reset and adds the visit log
+  assert.match(sql, /set order_id = v_order, warmth = 0, visits = 0, updated_at = now\(\)/);
+  assert.match(sql, /delete from public\.room_warmth_log where cell_id = p_cell_id;/);
+  assert.match(sql, /delete from public\.room_visit_log\s+where cell_id = p_cell_id;/);
+  assert.match(sql, /alter table public\.room_visit_log enable row level security;/);
+  assert.match(sql, /revoke all on table public\.room_visit_log from public, anon, authenticated;/);
+  assert.doesNotMatch(sql, /grant [^;]* to (anon|authenticated)/);
+  for (const fn of ["room_add_visit(integer, text)", "room_stats_prepare(integer)"]) {
+    assert.ok(sql.includes(`revoke all on function public.${fn}`), fn);
+    assert.ok(sql.includes(`grant execute on function public.${fn}`), fn);
+  }
+  // the old one-argument function is not dropped (the deployed function still calls it until redeploy)
+  assert.doesNotMatch(sql, /drop function/);
+});
+
+test("room-warmth: visits go by a salted hash of the visitor id, else the IP hash", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../functions/room-warmth/index.ts", import.meta.url), "utf8");
+  assert.match(src, /addRoomVisit\(cell_id, visitor \? await sha256Hex\(cfg\.ipHashSalt \+ ":visitor:" \+ visitor\) : ipHash\)/);
+  const page = readFileSync(new URL("../../site/assets/js/roomui.js", import.meta.url), "utf8");
+  assert.match(page, /if \(o\.cellId != null && !o\.own\) A\.api\.fn\("room-warmth", \{ cell_id: o\.cellId, action: "visit", visitor: visitorId\(\) \}\)/);
+});

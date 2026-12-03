@@ -8,6 +8,23 @@
   var ov = $("roomOverlay");
   if (!ov) return;
   var room = null, cur = null, loading = null, lastFocus = null, muted = false;
+
+  // A random, anonymous id of this browser, so a room's visit counter counts people,
+  // not openings. Kept in localStorage; without storage, one per page load.
+  var visitorMem = null;
+  function visitorId() {
+    function make() {
+      var b = new Uint8Array(16), s = "";
+      try { crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+      for (var j = 0; j < 16; j++) s += (b[j] < 16 ? "0" : "") + b[j].toString(16);
+      return s;
+    }
+    try {
+      var v = localStorage.getItem("visitorId");
+      if (!v || !/^[A-Za-z0-9_-]{16,64}$/.test(v)) { v = make(); localStorage.setItem("visitorId", v); }
+      return v;
+    } catch (e) { return visitorMem || (visitorMem = make()); }
+  }
   muted = A.store.get("roomMuted") === "1";
 
   function loadScript(src) {
@@ -113,7 +130,8 @@
     if (hasMsg) { $("rmMsgText").textContent = o.message || ""; $("rmMsgSig").textContent = o.signature ? t("lights.lit_by", { name: o.signature }) : ""; }
     if (!edit) {
       paintVisit(o);
-      if (o.cellId != null) A.api.fn("room-warmth", { cell_id: o.cellId, action: "visit" }).then(function (r) {
+      // The owner's own visits don't count; everyone else counts once per room (visitorId).
+      if (o.cellId != null && !o.own) A.api.fn("room-warmth", { cell_id: o.cellId, action: "visit", visitor: visitorId() }).then(function (r) {
         if (r && typeof r.visits === "number" && cur === o) { o.visits = r.visits; paintVisit(o); }
       }).catch(function () {});
     }

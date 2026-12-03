@@ -201,9 +201,13 @@ export async function addRoomWarmth(cellId: number, ipHash: string): Promise<unk
   return data;
 }
 
-/** Counts a visit of a lit plot's room (room_add_visit, 0011): { ok: true, visits } or { ok: false, error: "NOT_LIT" }. */
-export async function addRoomVisit(cellId: number): Promise<unknown> {
-  const { data, error } = await db().rpc("room_add_visit", { p_cell_id: cellId });
+/**
+ * Counts a visit of a lit plot's room once per visitor (room_add_visit, 0022):
+ * { ok: true, visits, already } or { ok: false, error: "NOT_LIT" | "INVALID_ARGS" }.
+ * `visitor` is a 64-hex hash (see room-warmth), never a raw id.
+ */
+export async function addRoomVisit(cellId: number, visitor: string): Promise<unknown> {
+  const { data, error } = await db().rpc("room_add_visit", { p_cell_id: cellId, p_visitor: visitor });
   if (error) throw dbError("room_add_visit", error);
   return data;
 }
