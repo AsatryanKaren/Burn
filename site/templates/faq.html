@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t('faq.title') }} · {{ brand }}{% endblock %}
+{% block description %}{{ t('faq.title') }} · {{ brand }}{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq_ld(faq)} | tojson }}</script>
+{% endblock %}
+{% block main %}
+<header class="page-head wrap wrap-narrow">
+  <h1>{{ t('faq.title') }}</h1>
+</header>
+<section class="wrap wrap-narrow faq-page" aria-label="{{ t('faq.title') }}">
+  <div class="faq-list">
+    {% for item in faq %}
+    <details class="faq-item"><summary>{{ item.q }}</summary><div class="answer"><p>{{ item.a }}</p></div></details>
+    {% endfor %}
+  </div>
+  <p class="faq-more"><a class="btn btn-fire" href="{{ url('map') }}">{{ t('landing.cta') }} →</a></p>
+</section>
+{% endblock %}

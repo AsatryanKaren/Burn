@@ -99,7 +99,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; mar
 body.is-app .topbar-inner { padding-left: var(--gutter); padding-right: var(--gutter-r); }
 .wordmark { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-family: var(--serif); font-weight: 600; font-size: 16px; white-space: nowrap; }
 .nav { display: none; gap: 22px; margin-left: auto; font-size: 14px; }
-.nav a { text-decoration: none; color: var(--muted); transition: color .2s; }
+.nav a { text-decoration: none; color: var(--muted); transition: color .2s; white-space: nowrap; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
 .tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
@@ -118,7 +118,7 @@ body.is-app .topbar-inner { padding-left: var(--gutter); padding-right: var(--gu
 .menu-lang a { font-family: var(--sans) !important; font-size: 14px !important; padding: 8px 14px !important; border: 0 !important; }
 @media (min-width: 560px) { .top-lang { display: flex; } }
 @media (min-width: 980px) {
-  .nav { display: flex; }
+  .nav { display: flex; gap: clamp(14px, 1.6vw, 22px); }
   .nav + .tools { margin-left: 20px; }
   .topbar-cta { display: inline-flex; }
   .menu-btn { display: none; }
@@ -759,3 +759,7 @@ body.is-app .lt-hint { display: none; }
    and the settlement picker is 16 px so iPhone Safari doesn't zoom the page in when it's tapped. */
 body.is-app { touch-action: pan-x pan-y; }
 @media (pointer: coarse) { .lt-select { font-size: 16px; } }
+
+/* questions page (/faq/) */
+.faq-page { padding-bottom: 96px; }
+.faq-more { margin: 40px 0 0; }

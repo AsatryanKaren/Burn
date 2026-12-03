@@ -41,6 +41,7 @@ PAGES = {
     "pay_pending": ("paper.html", "payment/pending"),
     "live": ("live.html", "live"),
     "gifts": ("gifts.html", "gifts"),
+    "faq": ("faq.html", "faq"),
     "terms": ("legal.html", "terms"),
     "refund": ("legal.html", "refund"),
     "privacy": ("legal.html", "privacy"),
@@ -76,8 +77,6 @@ def gift_share(amount: int) -> int:
 def page_url(page: str, lang: str) -> str:
     if page == "lights":  # the map app
         page = "map"
-    if page == "faq":  # the questions live on the home page
-        return page_url("home", lang) + "#faq"
     if page == "fire":  # the shared fire is the live page
         page = "live"
     if page == "burn":  # a wish is burned from the map's Fire tab
@@ -161,7 +160,7 @@ def js_payload(lang: str, page: str) -> str:
         "products": CONFIG["products"],
         "lightProducts": CONFIG["light_products"],
         "supabase": CONFIG["supabase"],
-        "urls": {**{k: page_url(k, lang) for k in PAGES}, **{k: page_url(k, lang) for k in ("lights", "fire", "burn", "faq")}},
+        "urls": {**{k: page_url(k, lang) for k in PAGES}, **{k: page_url(k, lang) for k in ("lights", "fire", "burn")}},
         "t": {k: s[k] for k in ("hero", "burn", "paper", "payment", "story", "live", "gifts", "gifts_page", "nav", "common", "lights", "room", "app", "landing")},
     }
     # Escape so the JSON can't break out of the <script> element.
