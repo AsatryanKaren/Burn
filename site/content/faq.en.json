@@ -1,15 +1,15 @@
 [
   {
     "q": "What is this?",
-    "a": "A New Year project that brings Armenians together in one place, wherever they live. We made a digital map of Armenia with a limited number of places: 111,111, each 500×500 m. For 600 AMD you take a place and make your own New Year room on it: a little 3D room that you decorate and can change later. Anyone can open your place and look at your room. Your place also comes with one wish, which you write on a paper. On 31 December all the wishes burn together, in one day, live on YouTube and on our website."
+    "a": "A New Year project that brings Armenians together in one place, wherever they live. We made a digital map of Armenia with a limited number of places: 111,111, each 500×500 m. For 600 AMD you take a place and make your own New Year home on it: a little 3D home that you decorate and can change later. Anyone can open your place and step into your home. Your place also comes with one wish, which you write on a paper. On 31 December all the wishes burn together, in one day, live on YouTube and on our website."
   },
   {
     "q": "How much does it cost?",
-    "a": "600 AMD, paid once. For that you get your place on the map with its room, and one wish for the 31 December fire. The wish is included in the price: there is no extra payment for it. There are no other options and no hidden charges."
+    "a": "600 AMD, paid once. For that you get your place on the map with its New Year home, and one wish for the 31 December fire. The wish is included in the price: there is no extra payment for it. There are no other options and no hidden charges."
   },
   {
     "q": "What do I get on the map?",
-    "a": "Your own place: one of the 111,111 places on the map of Armenia, 500×500 m each. You choose a free place and decorate your room on it: a tree, a sofa, a fireplace, a cat and more. You can change the room later at any time. You also add your name (up to 30 characters) and a few words (up to 60 characters). Anyone can tap your place, open it and look at your room."
+    "a": "Your own place: one of the 111,111 places on the map of Armenia, 500×500 m each. You choose a free place and decorate your New Year home on it: a tree, a sofa, a fireplace, a cat and more. You can change your home later at any time. You also add your name (up to 30 characters) and a few words (up to 60 characters). Anyone can tap your place, open it and step into your home."
   },
   {
     "q": "Why 25 December? And what if the map fills up?",
@@ -21,15 +21,15 @@
   },
   {
     "q": "When will my wish burn? When is the live stream?",
-    "a": "On 31 December. On that day all the wishes burn together in one shared fire, live on YouTube, and the fire is also shown on our website. There is no stream before 31 December. The rooms and the fire are computer animation: no real paper is burned."
+    "a": "On 31 December. On that day all the wishes burn together in one shared fire, live on YouTube, and the fire is also shown on our website. There is no stream before 31 December. The homes and the fire are computer animation: no real paper is burned."
   },
   {
     "q": "Will people see my wish?",
     "a": "Only if you allow it and it passes our check. You can choose to keep your wish private: it still burns, but its text is not shown. The fire is public, so we don't show names of real people, phone numbers, links or insults; if your wish contains them, it still burns, but the text is hidden from public view."
   },
   {
-    "q": "Am I buying real land?",
-    "a": "No. Your place is a symbolic digital marker, simply a cell of a picture. You do not acquire any land, property or territory, or any right to a real place. The borders on the map are approximate, drawn from public map data, and say nothing about any legal or political borders."
+    "q": "Am I buying real land or a real home?",
+    "a": "No. Your place is a symbolic digital marker, simply a cell of a picture, and the New Year home is a 3D animation, not a real house or flat. You do not acquire any land, property or territory, or any right to a real place. The borders on the map are approximate, drawn from public map data, and say nothing about any legal or political borders."
   },
   {
     "q": "What if someone else takes my place?",
@@ -37,11 +37,11 @@
   },
   {
     "q": "How long will my place stay on the map?",
-    "a": "Your place appears on the map right after payment and stays at least until 31 January 2027. After that we may keep the map as a read-only archive page or remove it. Anyone can tap your place and see your room, your name and words (once approved), the date, the province and the nearest town. Your email is never shown."
+    "a": "Your place appears on the map right after payment and stays at least until 31 January 2027. After that we may keep the map as a read-only archive page or remove it. Anyone can tap your place and see your home, your name and words (once approved), the date, the province and the nearest town. Your email is never shown."
   },
   {
-    "q": "How do I open my room on another phone?",
-    "a": "After you take your place you get your room key: a private link and a QR code. Scan it with the other phone or send the link to yourself, and your room opens. If you lose the link, write to {{company.email}} from the email you used, and we'll send it again. Everyone can have one room."
+    "q": "How do I open my home on another phone?",
+    "a": "After you take your place you get your home key: a private link and a QR code. Scan it with the other phone or send the link to yourself, and your home opens. If you lose the link, write to {{company.email}} from the email you used, and we'll send it again. Everyone can have one New Year home."
   },
   {
     "q": "Can I choose a place in my grandparents' village?",
@@ -65,10 +65,10 @@
   },
   {
     "q": "Can I get a refund?",
-    "a": "Yes, in full, if your place didn't appear on the map, your wish didn't burn on 31 December through our fault, you couldn't get into your room, you were charged twice or something broke technically. Write to {{company.email}} within 14 days; the money returns to the same card, usually in 5–10 business days."
+    "a": "Yes, in full, if your place didn't appear on the map, your wish didn't burn on 31 December through our fault, you couldn't get into your home, you were charged twice or something broke technically. Write to {{company.email}} within 14 days; the money returns to the same card, usually in 5–10 business days."
   },
   {
     "q": "What happens to my data?",
-    "a": "We keep only what we need: your wish, your room, your name and words, your email, and the payment status. We never see your card number, store only a one-way hash of your IP address, don't sell data and don't use ad trackers. You can ask us to delete your text at any time by writing to {{company.email}}."
+    "a": "We keep only what we need: your wish, your home, your name and words, your email, and the payment status. We never see your card number, store only a one-way hash of your IP address, don't sell data and don't use ad trackers. You can ask us to delete your text at any time by writing to {{company.email}}."
   }
 ]

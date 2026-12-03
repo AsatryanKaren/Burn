@@ -1,6 +1,6 @@
 # Delivery and Payment
 
-*Last updated: 3 November 2026*
+*Last updated: 3 December 2026*
 
 {{brand.name}} sells a digital service. Nothing physical is shipped: everything is delivered online, on the website {{domain}} and, on 31 December, on our YouTube live stream.
 
@@ -10,11 +10,11 @@ There is one thing to buy, for one payment of 600 AMD.
 
 | What you buy | Price | Includes |
 |---|---|---|
-| A place on the map with a room and one wish | 600 AMD | One free place of your choice on the [{{brand.name}}](/en/map/) map: one of 111,111 places of 500×500 m each. Your own 3D New Year room on it, which you decorate and can change later; anyone can open your place and look at your room. Your name (up to 30 characters) and a few words (up to 60 characters). One wish (up to 120 characters), written once, that burns together with all the others in a shared digital fire on 31 December, live on YouTube and on the website. Your room key, plus an image of your place to share. |
+| A place on the map with a New Year home and one wish | 600 AMD | One free place of your choice on the [{{brand.name}}](/en/map/) map: one of 111,111 places of 500×500 m each. Your own 3D New Year home on it, which you decorate and can change later; anyone can open your place and look at your home. Your name (up to 30 characters) and a few words (up to 60 characters). One wish (up to 120 characters), written once, that burns together with all the others in a shared digital fire on 31 December, live on YouTube and on the website. Your home key, plus an image of your place to share. |
 
 The wish is included in the price: there is no extra payment for it. Each place has exactly one wish.
 
-The map, the rooms and the fire are computer animations; no real paper is burned. Part of every payment goes to New Year gifts for children living in residential care institutions (children's homes) in Armenia (see section 10 of the [Terms of Service](/en/terms/)).
+The map, the homes and the fire are computer animations; no real paper is burned. Part of every payment goes to New Year gifts for children living in residential care institutions (children's homes) in Armenia (see section 10 of the [Terms of Service](/en/terms/)).
 
 Prices are final, shown in Armenian drams (AMD). There are no subscriptions and no hidden charges: you pay once per order.
 
@@ -25,11 +25,11 @@ Prices are final, shown in Armenian drams (AMD). There are no subscriptions and 
 This is a symbolic digital marker: you do not acquire any land, property or right to a real place. The borders on the map are approximate and illustrative only (see section 7 of the [Terms of Service](/en/terms/)).
 
 1. **While you pay**, the place you chose is reserved for you for 30 minutes.
-2. **Right after payment** your place appears on the map and you get your room key: a private link and a QR code that open your room on any device. Keep it safe. If you lose it, write to us from the email you used and we will send it again.
-3. **Your room** is yours to decorate. You can change it later at any time.
-4. **Any visitor** can tap your place, open your room and look at it, send you warmth, and see your name and words (once they are approved), the date, the province and the nearest town. Your email is never shown.
+2. **Right after payment** your place appears on the map and you get your home key: a private link and a QR code that open your home on any device. Keep it safe. If you lose it, write to us from the email you used and we will send it again.
+3. **Your home** is yours to decorate. You can change it later at any time.
+4. **Any visitor** can tap your place, open your home and look at it, send you warmth, and see your name and words (once they are approved), the date, the province and the nearest town. Your email is never shown.
 
-**What counts as delivered:** your place has appeared on the map and your room is open to you.
+**What counts as delivered:** your place has appeared on the map and your home is open to you.
 
 **If your place is taken:** each place can belong to only one person. If, rarely, someone else takes it at the same moment, we offer you the nearest free place or a full refund, whichever you prefer.
 
@@ -44,7 +44,7 @@ This is a symbolic digital marker: you do not acquire any land, property or righ
 
 **What counts as delivered:** your wish has burned in the fire on 31 December. Because all the wishes burn together on one day, we cannot guarantee that every wish is shown separately on the YouTube stream, especially if very many wishes are written in the last hours or YouTube is interrupted. Every wish of a paid place still burns in the fire on the website.
 
-**How long your room is available:** at least until 31 January 2027.
+**How long your home is available:** at least until 31 January 2027.
 
 **If your text is hidden by moderation** (for example, it contains a real person's name, a phone number or a link), your wish still burns, but its text is not shown publicly.
 

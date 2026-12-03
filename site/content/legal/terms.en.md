@@ -1,6 +1,6 @@
 # Terms of Service
 
-*Last updated: 3 November 2026*
+*Last updated: 3 December 2026*
 
 These terms apply to the {{brand.name}} website at {{domain}} and to every order placed on it. Please read them before you pay. By placing an order you confirm that you have read and accept these terms, the [Refund Policy](/en/refund/), the [Delivery and Payment](/en/delivery/) page and the [Privacy Policy](/en/privacy/).
 
@@ -22,20 +22,20 @@ We are a limited liability company registered in the Republic of Armenia. In the
 {{brand.name}} is a New Year project that brings people together in one place: a digital map of Armenia with a limited number of places. On it you can buy one digital service: **a place on the map**. One payment gets you all of this:
 
 - **Your place on the map.** One free place on the [{{brand.name}}](/en/map/) New Year map of Armenia, with your name and a few words (see section 7).
-- **Your room.** On your place you make your own New Year room: a little 3D room that you decorate and can change later at any time. Anyone can open your place and look at your room.
+- **Your New Year home.** On your place you make your own New Year home: a little 3D home that you decorate and can change later at any time. Anyone can open your place and look at your home.
 - **One wish for the fire.** You write one wish (up to 120 characters), once. On 31 December 2026 all the wishes burn together, in a single day, in a shared digital fire that is broadcast live on our YouTube channel and shown on the website. There is no live stream before 31 December.
 
 The wish is included in the price of the place: there is no extra charge for it. Each place has exactly one wish. You can write it right after taking your place or later, in the "Fire" tab on the [map](/en/map/#fire), until the fire ends on 31 December. A wish burns only if its place is paid.
 
-After payment you get your room key: a private link with a QR code that opens your room on any device. You also get an image of your place that you can share.
+After payment you get your home key: a private link with a QR code that opens your home on any device. You also get an image of your place that you can share.
 
-The map, the rooms and the fire are computer animations. No physical paper is burned and nothing physical is sent to you.
+The map, the homes and the fire are computer animations. No physical paper is burned and nothing physical is sent to you.
 
 ## 3. Price
 
 | What you buy | Price | What you get |
 |---|---|---|
-| A place on the map with a room and one wish | 600 AMD | The free place you chose, your own New Year room on it, and one wish that burns in the fire on 31 December. Your room key, plus an image of your place to share. |
+| A place on the map with a New Year home and one wish | 600 AMD | The free place you chose, your own New Year home on it, and one wish that burns in the fire on 31 December. Your home key, plus an image of your place to share. |
 
 There are no other products or options. Every payment is 600 AMD. Part of it goes to the children's gift fund (see section 10).
 
@@ -74,20 +74,20 @@ How we handle content:
 
 The rules for your place's name and words are in section 7.
 
-**Permission to show your content.** By ordering, you allow us, free of charge and for the purposes of this service, to show your wish (if it is approved and you chose to show it) in the fire on the website, on the live stream and in the stream recordings, and to show your place, your room, your name and your words (if approved) on the map and on your place's page. If you later want your text removed from public view, write to us; see the [Privacy Policy](/en/privacy/).
+**Permission to show your content.** By ordering, you allow us, free of charge and for the purposes of this service, to show your wish (if it is approved and you chose to show it) in the fire on the website, on the live stream and in the stream recordings, and to show your place, your home, your name and your words (if approved) on the map and on your place's page. If you later want your text removed from public view, write to us; see the [Privacy Policy](/en/privacy/).
 
 You are responsible for what you write. Do not write anything you would not want strangers to read.
 
-## 7. Your place and your room
+## 7. Your place and your home
 
 [{{brand.name}}](/en/map/) is a digital map of Armenia with a limited number of places: 111,111, each 500×500 m (Lake Sevan is not divided into places). When every place on the current map is taken, there are no free places left. For 600 AMD you choose one free place and make it yours:
 
 - you choose how your place looks on the map;
-- you decorate your room, for example with a tree, a sofa or a fireplace;
+- you decorate your home, for example with a tree, a sofa or a fireplace;
 - you add your name (up to 30 characters), a few words (up to 60 characters) and your email;
 - each person can have one place, and one email can be used for one place.
 
-You can change your room later at any time. Anyone who taps your place can open your room, look at it and send you warmth.
+You can change your home later at any time. Anyone who taps your place can open your home, look at it and send you warmth.
 
 **This is a symbolic digital marker, not land.** A place is simply a cell of a picture. By buying a place you **do not acquire any land, property or territory, or any right to any real place**. The borders on the map are approximate and illustrative only. They are drawn from public map data and say nothing about any legal or political borders.
 
@@ -96,7 +96,7 @@ How it works:
 - **One place, one owner.** A place goes to whoever pays for it first. While you are paying, the place is reserved for you for 30 minutes.
 - If, rarely, someone else takes the same place at the same moment, we offer you the nearest free place or a full refund, whichever you prefer.
 - Your place appears on the map right after payment and stays there at least until 31 January 2027. After that, we may keep the map as a read-only archive page or remove it.
-- Anyone can tap a place and see its room, its name and words (if approved), the date it was taken, the province and the nearest town. Your email is never shown.
+- Anyone can tap a place and see its home, its name and words (if approved), the date it was taken, the province and the nearest town. Your email is never shown.
 
 **Name and words.** The rules of section 6 apply: no insults, phone numbers, links or other people's private data. The name is meant for your own or your family's name (for example, "The Petrosyan family") and is shown publicly by your choice.
 
@@ -107,7 +107,7 @@ How it works:
 
 The service is digital and is delivered online:
 
-- your room and your room key are available right after payment;
+- your home and your home key are available right after payment;
 - your place appears on the map right after payment;
 - on 31 December 2026 the wishes of all paid places burn together in the fire, live on YouTube and on the website's [live page](/en/live/).
 
@@ -135,7 +135,7 @@ We set aside 35% of every payment for the gift fund. With this money we buy New 
 
 ## 12. Intellectual property
 
-The website, the fire animation, the map, the rooms and the items in them, the design and the story images belong to us. You may download your story image and share it for personal, non-commercial purposes. Your text remains yours.
+The website, the fire animation, the map, the homes and the items in them, the design and the story images belong to us. You may download your story image and share it for personal, non-commercial purposes. Your text remains yours.
 
 ## 13. Personal data
 

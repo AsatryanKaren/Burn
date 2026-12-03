@@ -1,6 +1,6 @@
 # Refund Policy
 
-*Last updated: 3 November 2026*
+*Last updated: 3 December 2026*
 
 We want this to be fair and simple. This page explains exactly when you get your money back and how.
 
@@ -8,7 +8,7 @@ We want this to be fair and simple. This page explains exactly when you get your
 
 You get a full refund of the amount paid if:
 
-- **we did not deliver the service:** your place did not appear on the map, your wish did not burn in the fire on 31 December through our fault, or you could not get into your room;
+- **we did not deliver the service:** your place did not appear on the map, your wish did not burn in the fire on 31 December through our fault, or you could not get into your home;
 - **you were charged twice** for the same order (duplicate payment);
 - **a technical error** occurred: for example, money was taken from your card but the order was not marked as paid, or you were charged a wrong amount;
 - **someone else took your place at the same moment** and you chose a refund instead of the nearest free place;
@@ -16,7 +16,7 @@ You get a full refund of the amount paid if:
 
 ## When there is no refund
 
-The service is digital and is delivered immediately: your place appears on the map and your room opens right after payment. So once your place has appeared on the map, **a change of mind is not a reason for a refund**, except where the law requires it.
+The service is digital and is delivered immediately: your place appears on the map and your home opens right after payment. So once your place has appeared on the map, **a change of mind is not a reason for a refund**, except where the law requires it.
 
 Also not grounds for a refund:
 
@@ -28,7 +28,7 @@ Also not grounds for a refund:
 
 ## Good to know
 
-- One payment covers the place, the room and one wish. There is no separate payment for the wish, so there is no separate refund for it.
+- One payment covers the place, the home and one wish. There is no separate payment for the wish, so there is no separate refund for it.
 - If, rarely, someone else takes your place at the same moment, we offer you the nearest free place or **a full refund**, whichever you prefer.
 - If, after payment, we refuse your wish, name or words because it is illegal, the place is removed from the map (or not shown on it) and you get a full refund.
 - When a place is refunded in full, it is removed from the map and becomes free again.
@@ -36,7 +36,7 @@ Also not grounds for a refund:
 ## How to request a refund
 
 1. Write to **{{company.email}}** within **14 days** of payment. If the problem is that something was not delivered on time, you can also write within 14 days of the date it should have been delivered.
-2. Include your **room key** (the link to your room), the payment date and amount, and briefly describe the problem. Never send us your card number.
+2. Include your **home key** (the link to your home), the payment date and amount, and briefly describe the problem. Never send us your card number.
 3. We reply and tell you whether the refund is approved.
 
 ## How the money comes back
