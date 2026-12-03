@@ -27,6 +27,8 @@
       for (var k = 0; k < 14; k++) { var t = m.towns[k]; d = Math.min(d, Math.hypot(x - t.x, y - t.y)); }
       if (hash(id) < (d < 3 ? 0.35 : d < 10 ? 0.08 : 0.012)) out.push([id, Math.floor(hash(id + 1) * 6), Math.floor(hash(id + 2) * 6), 0]);
     }
+    // ?few=1: about 20 homes, like the real site in early December
+    if (/[?&]few=1/.test(location.search)) out = out.filter(function (x, i) { return i % 69 === 0; });
     return (demoLit = out);
   }
   var ICONS = ["tree", "home", "candle", "star", "gift", "pomegranate"], COLORS = ["amber", "red", "green", "white", "blue", "violet"];

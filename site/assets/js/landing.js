@@ -20,8 +20,26 @@
       var el = document.getElementById("ldCount");
       if (el) el.innerHTML = A.t("lights.progress", { n: A.fmt(n), total: A.fmt(m.total) });
     };
-    A.api.rpc("get_map").then(function (r) { var u = MC.unpack(r), lit = u.lit; v.setLights(lit, u.held); paint(lit.length); })
+    var extra = showcase(m);
+    v.setLights(extra, [], false);
+    A.api.rpc("get_map").then(function (r) { var u = MC.unpack(r), lit = u.lit; v.setLights(lit.concat(extra), u.held, false); paint(lit.length); })
       .catch(function () { paint(0); });
     window.addEventListener("resize", function () { v.fit(true); });
   });
+
+  // The home page map is a picture of the idea, not the live state: the real homes plus many
+  // more drawn exactly like them (same icons, colours and glow), clustered around towns like
+  // a full map will look. The counter below still shows the real number.
+  function showcase(m) {
+    var out = [], near = m.towns.slice(0, 14);
+    for (var id = 0; id < m.prov.length; id++) {
+      if (m.prov[id] < 0) continue;
+      // squared distance to the nearest big town (no square roots: this runs over ~110 000 plots once)
+      var x = (id % m.cols + 0.5) * m.cell_km, y = (Math.floor(id / m.cols) + 0.5) * m.cell_km, d = 1e9;
+      for (var k = 0; k < near.length; k++) { var dx = x - near[k].x, dy = y - near[k].y; if (dx * dx + dy * dy < d) d = dx * dx + dy * dy; }
+      if (Math.random() < (d < 9 ? 0.17 : d < 100 ? 0.04 : 0.006))
+        out.push([id, Math.floor(Math.random() * 6), Math.floor(Math.random() * 6), Math.random() < 0.03 ? 1 : 0]);
+    }
+    return out;
+  }
 })();
