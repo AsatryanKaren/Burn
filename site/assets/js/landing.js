@@ -9,7 +9,6 @@
     var cta = document.querySelector(".ld-banner");
     cta.href = D.urls.lights + "#mine";
     cta.querySelector(".ld-banner-t b").textContent = A.t("app.tab_mine"); // opens My room (its actions), not the room itself
-    cta.querySelector(".ld-banner-t span").textContent = A.t("landing.mine_note");
   }
   MC.loadMap(host.getAttribute("data-map")).then(function (m) {
     var wide = function () { return window.innerWidth >= 900; };
@@ -17,8 +16,11 @@
       offsetX: function () { return wide() ? -window.innerWidth * 0.42 : 0; } });
     v.fit(true);
     var paint = function (n) {
-      var el = document.getElementById("ldCount");
-      if (el) el.innerHTML = A.t("lights.progress", { n: A.fmt(n), total: A.fmt(m.total) });
+      var used = document.getElementById("ldUsed"), left = document.getElementById("ldLeft"), fill = document.getElementById("ldBarFill");
+      if (used) used.innerHTML = A.t("landing.bar_used", { n: A.fmt(n) });
+      if (left) left.textContent = A.t("landing.bar_left", { n: A.fmt(Math.max(0, m.total - n)) });
+      // The real share is tiny early on (23 of 111 111 is 0.02 %): show at least a small glowing start.
+      if (fill) fill.style.width = Math.max(2.5, n / m.total * 100) + "%";
     };
     var extra = showcase(m);
     v.setLights(extra, [], false);

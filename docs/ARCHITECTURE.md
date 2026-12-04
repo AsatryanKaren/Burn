@@ -240,7 +240,7 @@ Layout (validated strictly by `validateRoom` in `_shared/validation.ts`; anythin
 | `wall` | `cream` \| `sage` \| `night` \| `berry` |
 | `floor` | `oak` \| `walnut` \| `tile` |
 | `glow` | boolean (fairy lights on/off) |
-| `items` | array of 0–40 `[type, x, z, r]`: `type` one of `tree tree_small sofa armchair table tv fireplace gifts rug lamp shelf plant piano snowman cat dog candles pomegranates radio clock`; `x`, `z` integers 0–7 (grid cell of the item's anchor); `r` integer 0–3 (rotation in quarter turns) |
+| `items` | array of 0–40 `[type, x, z, r]`: `type` one of `tree tree_small sofa armchair table tv fireplace gifts rug lamp shelf plant piano snowman cat dog candles pomegranates radio clock console poster desk` (`poster` hangs only on free wall: back wall x 0–2 with r 0, or left wall z 0, 3 or 6 with r 1; checked in the browser); `x`, `z` integers 0–7 (grid cell of the item's anchor); `r` integer 0–3 (rotation in quarter turns) |
 
 - All five keys are required and no other keys are allowed (also none inside items: an item is exactly a 4-element array). Strings are matched exactly (case-sensitive, no trimming). Numbers must be JSON integers in range (`1.5`, `"1"`, `-1`, `8` are invalid; `-0` is stored as `0`).
 - `JSON.stringify(room)` must be ≤ 4096 bytes (UTF-8); checked first, on the input as sent. A valid layout is at most ~1.1 KB, so this only stops junk.

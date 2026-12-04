@@ -319,6 +319,15 @@ select.input, select.input:focus { -webkit-appearance: none; appearance: none; p
 .result .meta { display: flex; flex-direction: column; gap: 8px; }
 .result .meta p { margin: 0; font-size: 15px; color: var(--muted); padding-left: 14px; border-left: 2px solid rgba(255,196,107,.5); }
 .result .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+/* A home's page after payment: one column on phones; on wide screens the result on the left and
+   the home key on the right, so the page fills the screen beside the fire instead of hugging the left */
+.result.is-light .lv-main, .result.is-light .lv-side { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; }
+@media (min-width: 1100px) {
+  .result.is-light { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 400px); justify-content: space-between; column-gap: 6vw; max-width: none; width: 100%;
+    align-items: start; padding-right: max(4vw, var(--gutter-r)); }
+  .result.is-light .lv-side { padding-top: 8px; }
+  .result.is-light .lv-side .rk { width: 100%; margin-top: 0; background: rgba(14, 20, 44, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+}
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translate(-50%, 20px); z-index: 60; background: var(--paper); color: var(--ink); padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -349,6 +358,8 @@ select.input, select.input:focus { -webkit-appearance: none; appearance: none; p
 .now-burning .label { font-size: 13px; color: var(--muted); }
 .now-burning .num { font-family: var(--serif); font-size: clamp(2rem, 8vw, 3.6rem); color: var(--flame); text-shadow: 0 0 40px rgba(255,140,50,.5); font-variant-numeric: tabular-nums; }
 .now-burning .txt { font-family: var(--serif); font-size: clamp(1.2rem, 4.5vw, 1.8rem); color: var(--text); text-shadow: 0 2px 20px rgba(0,0,0,.6); }
+/* Before 31 December there is no sign over the fire: it just burns example wishes (live.js) */
+.now-burning.is-before { display: none; }
 .live-below { position: relative; z-index: 3; margin-top: 100vh; margin-top: 100svh; background: var(--bg); }
 .stream-box { aspect-ratio: 16 / 9; width: 100%; border-radius: 18px; border: 1px solid var(--line); background: var(--bg-3); display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); overflow: hidden; }
 .stream-box iframe { width: 100%; height: 100%; border: 0; }
@@ -660,7 +671,7 @@ body.is-app .lt-hint { display: none; }
 .ld-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ld-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(3,5,12,.92) 0%, rgba(3,5,12,.7) 38%, rgba(3,5,12,0) 64%); }
 .ld-inner { position: relative; z-index: 2; padding-top: calc(env(safe-area-inset-top, 0px) + 100px); padding-bottom: 60px; }
-.ld-inner h1 { font-size: clamp(2.6rem, 8vw, 5.2rem); line-height: 1; max-width: 12ch; }
+.ld-inner h1 { font-size: clamp(2.4rem, 4.4vw, 4rem); line-height: 1.06; max-width: 17ch; }
 .ld-inner .lead { margin-top: 18px; max-width: 46ch; color: #c9cbd6; }
 .ld-banner { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; max-width: 520px; margin-top: 30px; padding: 18px 22px; border-radius: 18px; text-decoration: none; color: #1c0e05;
   background: linear-gradient(180deg, #ffd27a, #ff8a3d); box-shadow: 0 24px 50px -18px rgba(255,120,40,.85), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .25s var(--ease), box-shadow .25s; }
@@ -670,6 +681,15 @@ body.is-app .lt-hint { display: none; }
 .ld-banner-t b { font-family: var(--serif); font-size: 1.45rem; line-height: 1.1; }
 .ld-banner-t span { font-size: 14px; opacity: .8; }
 .ld-banner-go { font-size: 26px; font-weight: 700; }
+.ld-banner-one { grid-template-columns: 1fr auto; padding: 20px 24px; }
+.ld-progress { max-width: 520px; margin-top: 20px; }
+.ld-progress-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #c9cbd6; }
+.ld-progress-row b { color: var(--flame); }
+.ld-bar { height: 8px; margin-top: 9px; border-radius: 99px; background: rgba(243,236,224,.12); overflow: hidden; }
+.ld-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ff9a3c, #ffd27a); box-shadow: 0 0 12px rgba(255,170,80,.8); transition: width 1.2s var(--ease); }
+.ld-gift { margin: 16px 0 0; font-size: 15px; color: var(--gold, #e9c77b); }
+.ld-gift a { color: inherit; text-decoration: underline; text-decoration-color: rgba(233,199,123,.45); text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
+.ld-gift a:hover { color: #ffe2a6; text-decoration-color: currentColor; }
 .ld-count { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font-size: 14.5px; }
 .ld-count b { color: var(--flame); }
 @media (max-width: 899px) {
@@ -762,4 +782,43 @@ body.is-app { touch-action: pan-x pan-y; }
 
 /* questions page (/faq/) */
 .faq-page { padding-bottom: 96px; }
+.faq-cols { display: grid; gap: 0; }
+.faq-cols .faq-list + .faq-list { border-top: 0; }
+@media (min-width: 960px) { .faq-cols { grid-template-columns: 1fr 1fr; gap: 0 56px; align-items: start; } .faq-cols .faq-list + .faq-list { border-top: 1px solid var(--line); } }
 .faq-more { margin: 40px 0 0; }
+
+/* Gifts page top: the story and the fund on one side, the join form beside it (form first on wide screens) */
+.gp-hero { display: grid; gap: 32px; padding-top: calc(env(safe-area-inset-top, 0px) + 110px); padding-bottom: 72px; align-items: start; }
+.gp-kicker { margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--flame); }
+.gp-intro h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; max-width: 16ch; }
+.gp-intro .gp-lead { margin-top: 16px; max-width: 52ch; }
+.gp-intro .gp-fund { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+.gp-intro .gp-viz { margin-top: 18px; }
+.gp-intro .gp-boxes { max-width: 340px; }
+.gp-join-card { padding: 24px; border-color: rgba(255,196,107,.35); background: radial-gradient(90% 70% at 100% 0%, rgba(255,138,61,.14), transparent 65%), var(--bg-3); }
+.gp-join-card .h-sub { margin: 0; }
+.gp-join-d { margin: 8px 0 18px; font-size: 15px; line-height: 1.55; }
+.gp-join-card .bl-form { padding: 0; }
+@media (min-width: 960px) {
+  .gp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: clamp(48px, 6vw, 120px); align-items: center; }
+  .gp-intro h1 { max-width: 18ch; }
+  .gp-intro .gp-lead { max-width: 60ch; }
+  .gp-join-card { padding: 32px; }
+  .gp-join-card .h-sub { font-size: 1.7rem; }
+  .gp-join .bl-row { grid-template-columns: 1.4fr 1fr; }
+}
+
+/* Live page: why we burn wishes. A link on the first screen, the story right under the fire. */
+.live-why-link { align-self: flex-start; margin-top: 10px; font-size: 14px; font-weight: 600; color: #ffe2a6; text-decoration: none; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,196,107,.4); background: rgba(10,14,32,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: border-color .2s, background .2s; }
+.live-why-link:hover { border-color: rgba(255,196,107,.9); background: rgba(10,14,32,.75); }
+.stream-mode .live-why-link { display: none; }
+.live-why { background: radial-gradient(70% 120% at 0% 0%, rgba(255,138,61,.1), transparent 60%), var(--bg); border-top: 1px solid var(--line); }
+.live-why-grid { display: grid; gap: 22px; }
+.live-why-grid .h-section { max-width: 14ch; }
+.live-why-text { display: flex; flex-direction: column; gap: 16px; max-width: 64ch; font-size: clamp(1.02rem, 1.6vw, 1.15rem); line-height: 1.65; color: #c9cbd6; }
+.live-why-text p { margin: 0; }
+.live-why-end { color: var(--flame) !important; font-family: var(--serif); font-size: 1.15em; }
+@media (min-width: 900px) { .live-why-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } }
+.live-stream { background: var(--bg); }
+.live-stream .stream-box p { color: var(--text); }

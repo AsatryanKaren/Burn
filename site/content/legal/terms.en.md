@@ -1,6 +1,6 @@
 # Terms of Service
 
-*Last updated: 3 December 2026*
+*Last updated: 4 December 2026*
 
 These terms apply to the {{brand.name}} website at {{domain}} and to every order placed on it. Please read them before you pay. By placing an order you confirm that you have read and accept these terms, the [Refund Policy](/en/refund/), the [Delivery and Payment](/en/delivery/) page and the [Privacy Policy](/en/privacy/).
 
@@ -80,7 +80,7 @@ You are responsible for what you write. Do not write anything you would not want
 
 ## 7. Your place and your home
 
-[{{brand.name}}](/en/map/) is a digital map of Armenia with a limited number of places: 111,111, each 500×500 m (Lake Sevan is not divided into places). When every place on the current map is taken, there are no free places left. For 600 AMD you choose one free place and make it yours:
+[{{brand.name}}](/en/map/) is a digital map of Armenia with a limited number of places: 111,111 (Lake Sevan is not divided into places). When every place on the current map is taken, there are no free places left. For 600 AMD you choose one free place and make it yours:
 
 - you choose how your place looks on the map;
 - you decorate your home, for example with a tree, a sofa or a fireplace;
@@ -122,7 +122,7 @@ You get a full refund if we fail to deliver the service (for example, your place
 We set aside 35% of every payment for the gift fund. With this money we buy New Year gifts for children living in residential care institutions (children's homes) in Armenia and deliver them from 25 to 30 December 2026.
 
 - This is our own decision. It is **not** a charity collection, **not** a donation made by you and **not** tax-deductible. You are paying for a digital service; we choose to spend part of our revenue this way.
-- For transparency, anyone, blogger or not, can apply through the form on the [Gifts for children](/en/gifts/) page to take part in delivering the gifts. Places are limited; if many people apply, we contact each applicant and give priority to those who will share it on social media. Registering is free and is not an order.
+- Anyone can apply through the form on the [Gifts for children](/en/gifts/) page to take part in delivering the gifts. Places are limited; if many people apply, we contact each applicant. Registering is free and is not an order.
 - After the gifts are delivered, we will publish on the website what was bought and which children's homes received the gifts.
 - If a payment is refunded, its share is removed from the gift fund.
 

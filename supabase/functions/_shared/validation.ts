@@ -329,6 +329,7 @@ export const ROOM_FLOORS: readonly RoomFloor[] = ["oak", "walnut", "tile"];
 export const ROOM_ITEM_TYPES: readonly RoomItemType[] = [
   "tree", "tree_small", "sofa", "armchair", "table", "tv", "fireplace", "gifts", "rug", "lamp",
   "shelf", "plant", "piano", "snowman", "cat", "dog", "candles", "pomegranates", "radio", "clock",
+  "console", "poster", "desk",
 ];
 export const ROOM_MAX_ITEMS = 40;
 /** Grid cells 0..ROOM_GRID_MAX on x and z. */

@@ -12,10 +12,11 @@
     table: { w: 2, d: 1 }, tv: { w: 2, d: 1 }, fireplace: { w: 2, d: 1 }, gifts: { w: 1, d: 1 },
     rug: { w: 3, d: 2, flat: true }, lamp: { w: 1, d: 1 }, shelf: { w: 2, d: 1 }, plant: { w: 1, d: 1 },
     piano: { w: 2, d: 1 }, snowman: { w: 1, d: 1 }, cat: { w: 1, d: 1 }, dog: { w: 1, d: 1 },
-    candles: { w: 1, d: 1 }, pomegranates: { w: 1, d: 1 }, radio: { w: 1, d: 1 }, clock: { w: 1, d: 1 }
+    candles: { w: 1, d: 1 }, pomegranates: { w: 1, d: 1 }, radio: { w: 1, d: 1 }, clock: { w: 1, d: 1 },
+    console: { w: 1, d: 1 }, poster: { w: 2, d: 1, wall: true }, desk: { w: 2, d: 2 }
   };
   var ORDER = ["tree", "fireplace", "sofa", "armchair", "table", "tv", "gifts", "rug", "lamp", "shelf", "piano", "plant",
-    "tree_small", "candles", "pomegranates", "radio", "clock", "snowman", "cat", "dog"];
+    "tree_small", "candles", "pomegranates", "radio", "clock", "snowman", "cat", "dog", "console", "poster", "desk"];
   var WALLS = { cream: ["#d9c7a6", "#cdb894"], sage: ["#8aa38c", "#7d957f"], night: ["#2b375a", "#232d48"], berry: ["#7e3340", "#6f2c36"] };
   var FLOORS = ["oak", "walnut", "tile"];
   var DEFAULT = { v: 1, wall: "cream", floor: "oak", glow: true, items: [
@@ -36,14 +37,39 @@
       ["shelf", 7, 3, 3], ["armchair", 2, 3, 1], ["armchair", 5, 3, 3], ["table", 3, 4, 0], ["plant", 6, 0, 0],
       ["candles", 5, 0, 0], ["cat", 3, 2, 0], ["snowman", 7, 7, 0]] }
   };
+  // Where a poster can hang: [x, z, r]. Back wall (r 0) left of the window; left wall (r 1)
+  // before the wreath, between the wreath and the 2027 picture, and after the picture.
+  var WALL_SPOTS = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 0, 1], [0, 3, 1], [0, 6, 1]];
+  function onFreeWall(it) { return WALL_SPOTS.some(function (w) { return it[1] === w[0] && it[2] === w[1] && it[3] === w[2]; }); }
+  // centre of a spot's footprint on the floor, to find the spot nearest to the pointer
+  function spotCentre(w) { return w[2] === 0 ? [w[0] + 1, 0.5] : [0.5, w[1] + 1]; }
+  // Small items can stand on a surface: the free right half of the computer desk (beside the monitor).
+  var SMALL = { console: true, candles: true };
+  var SURFACES = { desk: { top: 0.76, free: function (lx, lz) { return lx > 0 && lz < 0; } } };
+  // index of the surface item a small item stands on, or -1
+  function surfaceIndex(items, it, ignore) {
+    if (!SMALL[it[0]]) return -1;
+    var cx = it[1] + 0.5, cz = it[2] + 0.5;
+    for (var i = 0; i < items.length; i++) {
+      var o = items[i], S = SURFACES[o[0]]; if (i === ignore || !S) continue;
+      var f = fp(o[0], o[3]), ox = o[1] + f.w / 2, oz = o[2] + f.d / 2, a = -o[3] * Math.PI / 2;
+      var dx = cx - ox, dz = cz - oz, lx = dx * Math.cos(a) + dz * Math.sin(a), lz = -dx * Math.sin(a) + dz * Math.cos(a);
+      if (Math.abs(dx) < f.w / 2 && Math.abs(dz) < f.d / 2 && S.free(lx, lz)) return i;
+    }
+    return -1;
+  }
   function cellsOf(it) { var f = fp(it[0], it[3]), out = []; for (var x = 0; x < f.w; x++) for (var z = 0; z < f.d; z++) out.push((it[1] + x) + "," + (it[2] + z)); return out; }
   function fitsIn(items, it, ignore) {
     var f = fp(it[0], it[3]);
     if (it[1] < 0 || it[2] < 0 || it[1] + f.w > N || it[2] + f.d > N) return false;
     if (CATALOG[it[0]].flat) return true;
-    var mine = cellsOf(it);
+    var wall = !!CATALOG[it[0]].wall;
+    if (wall && !onFreeWall(it)) return false;
+    var mine = cellsOf(it), on = surfaceIndex(items, it, ignore);
     return items.every(function (o, i) {
-      if (i === ignore || CATALOG[o[0]].flat) return true;
+      if (i === ignore || CATALOG[o[0]].flat || !!CATALOG[o[0]].wall !== wall) return true;
+      if (i === on) return true; // standing on this desk
+      if (SURFACES[it[0]] && surfaceIndex(items, o, -1) === ignore && ignore >= 0) return true; // a desk moving with things on it
       var theirs = cellsOf(o); return !mine.some(function (c) { return theirs.indexOf(c) >= 0; });
     });
   }
@@ -205,6 +231,18 @@
         g.fillStyle = "#fff"; for (var q = 0; q < 40; q++) { g.fillRect((q * 53 + time * 20) % W, (q * 29 + time * 30) % H, 2, 2); }
         t.needsUpdate = true; return;
       }
+      if (t.mode === 4) { // a game: a car racing into a neon sunset (the console)
+        var gs = g.createLinearGradient(0, 0, 0, H * 0.55); gs.addColorStop(0, "#1b0f3a"); gs.addColorStop(1, "#ff5e7e"); g.fillStyle = gs; g.fillRect(0, 0, W, H * 0.55);
+        g.fillStyle = "#ffcf5a"; g.beginPath(); g.arc(W / 2, H * 0.55, 34, Math.PI, 0); g.fill();
+        g.fillStyle = "#16082a"; g.fillRect(0, H * 0.55, W, H * 0.45);
+        g.strokeStyle = "#ff5ec8"; g.lineWidth = 1.5;
+        for (var gl = -6; gl <= 6; gl++) { g.beginPath(); g.moveTo(W / 2 + gl * 6, H * 0.55); g.lineTo(W / 2 + gl * 48, H); g.stroke(); }
+        for (var gr2 = 0; gr2 < 7; gr2++) { var yy = H * 0.55 + Math.pow(((gr2 + time * 2) % 7) / 7, 2) * H * 0.45; g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); }
+        var cx2 = W / 2 + Math.sin(time * 1.3) * 40;
+        g.fillStyle = "#7cc2ff"; g.fillRect(cx2 - 18, H - 30, 36, 12); g.fillStyle = "#ff6b57"; g.fillRect(cx2 - 16, H - 20, 6, 4); g.fillRect(cx2 + 10, H - 20, 6, 4);
+        g.fillStyle = "#fff"; g.font = "bold 11px sans-serif"; g.textAlign = "left"; g.fillText(String(Math.floor(time * 37) % 10000).padStart(5, "0"), 8, 16);
+        t.needsUpdate = true; return;
+      }
       if (t.mode === 3) { // a countdown
         g.fillStyle = "#e9c77b"; g.font = "bold 64px Georgia, serif"; g.textAlign = "center"; g.fillText(String(10 - (Math.floor(time) % 10)), W / 2, 96);
         g.fillStyle = "rgba(255,255,255,.7)"; g.font = "bold 12px sans-serif"; g.fillText("2027", W / 2, 124); t.needsUpdate = true; return;
@@ -219,6 +257,33 @@
     };
     t.draw(0);
     return t;
+  }
+  // An original neon "sunset city" poster: palms, a striped sun, a skyline and its reflection.
+  function posterTex() {
+    return canvasTex(384, 256, function (g, W, H) {
+      var sky = g.createLinearGradient(0, 0, 0, H * 0.62);
+      sky.addColorStop(0, "#1b0f3a"); sky.addColorStop(0.45, "#7a1f6b"); sky.addColorStop(0.8, "#ff5e7e"); sky.addColorStop(1, "#ffb35c");
+      g.fillStyle = sky; g.fillRect(0, 0, W, H * 0.62);
+      g.fillStyle = "rgba(255,255,255,.8)"; for (var s = 0; s < 40; s++) g.fillRect((s * 97) % W, (s * 53) % (H * 0.3), 1.5, 1.5);
+      var sun = g.createLinearGradient(0, 60, 0, 160); sun.addColorStop(0, "#ffe27a"); sun.addColorStop(1, "#ff4f8b");
+      g.fillStyle = sun; g.beginPath(); g.arc(W / 2, 140, 62, Math.PI, 0); g.fill();
+      g.fillStyle = "#ff5e7e"; for (var k = 0; k < 6; k++) g.fillRect(W / 2 - 64, 104 + k * 7 + k * k * 0.6, 128, 2 + k * 0.6);
+      g.fillStyle = "#2a0f3d";
+      [[10, 46], [40, 70], [64, 38], [92, 88], [120, 58], [262, 64], [290, 96], [322, 52], [350, 80]].forEach(function (b) {
+        g.fillRect(b[0], H * 0.62 - b[1], 26, b[1]);
+      });
+      g.fillStyle = "#ffd27a"; for (var w = 0; w < 70; w++) { var bx = [10, 40, 64, 92, 120, 262, 290, 322, 350][w % 9]; g.fillRect(bx + 4 + (w * 7) % 18, H * 0.62 - 10 - (w * 13) % 70, 2, 3); }
+      var sea = g.createLinearGradient(0, H * 0.62, 0, H); sea.addColorStop(0, "#3a1250"); sea.addColorStop(1, "#0d0820");
+      g.fillStyle = sea; g.fillRect(0, H * 0.62, W, H * 0.38);
+      g.strokeStyle = "rgba(255,120,150,.55)"; for (var r = 0; r < 9; r++) { g.lineWidth = 2; g.beginPath(); var y = H * 0.66 + r * 9; g.moveTo(W / 2 - 60 + r * 4, y); g.lineTo(W / 2 + 60 - r * 4, y); g.stroke(); }
+      function palm(x, h, flip) {
+        g.strokeStyle = "#12061f"; g.lineWidth = 5; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + 14 * flip, H - h * 0.6, x + 6 * flip, H - h); g.stroke();
+        g.fillStyle = "#12061f";
+        for (var l = 0; l < 6; l++) { var a = -Math.PI + l * 0.55 + (flip < 0 ? 0.2 : 0); g.beginPath(); g.ellipse(x + 6 * flip + Math.cos(a) * 26, H - h + Math.sin(a) * 10 + 8, 30, 6, a, 0, 6.3); g.fill(); }
+      }
+      palm(34, 190, 1); palm(352, 170, -1);
+      g.strokeStyle = "#ff5ec8"; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10);
+    });
   }
   function glowSpriteTex() {
     return canvasTex(64, 64, function (g) {
@@ -239,6 +304,8 @@
     M.red = mat("#a3283a"); M.red2 = mat("#c8473b"); M.cream = mat("#efe4cf"); M.white = mat("#f4f1ea", { roughness: 0.9 });
     M.black = mat("#16161c", { roughness: 0.3, metalness: 0.2 }); M.stone = mat("#8b8579", { flatShading: true }); M.metal = mat("#9aa0ab", { metalness: 0.7, roughness: 0.35 });
     M.fabric = mat("#7b2433", { roughness: 0.95 }); M.fabric2 = mat("#c99a3b", { roughness: 0.95 }); M.blue = mat("#2d4f8f");
+    M.consoleWhite = mat("#f1f2f5", { roughness: 0.35 }); M.consoleLight = glowMat("#5aa8ff");
+    M.chair = mat("#2b3142", { roughness: 0.7 }); M.pcGlow = glowMat("#c77dff");
     M.fire = glowMat("#ff7a2a"); M.fire2 = glowMat("#ffc45a"); M.flame = glowMat("#ffd27a");
     M.orange = mat("#e58a3a"); M.brown = mat("#7a5233"); M.pot = mat("#b2643f"); M.leaf = mat("#3f8a4f", { flatShading: true });
     M.shade = new THREE.MeshBasicMaterial({ color: "#ffd59a", side: THREE.DoubleSide, toneMapped: false });
@@ -393,6 +460,55 @@
       });
       return g;
     },
+    // a modern game console standing upright (our own design, no brand), with its controller
+    console: function () {
+      var g = new THREE.Group();
+      g.add(box(0.34, 0.03, 0.34, M.black, 0, 0, -0.05));
+      g.add(box(0.08, 0.8, 0.52, M.consoleWhite, -0.075, 0.03, -0.05));
+      g.add(box(0.08, 0.8, 0.52, M.consoleWhite, 0.075, 0.03, -0.05));
+      g.add(box(0.07, 0.74, 0.48, M.black, 0, 0.06, -0.05));
+      var led = box(0.012, 0.3, 0.01, M.consoleLight, -0.035, 0.42, 0.215); g.add(led);
+      var pad = new THREE.Group(); pad.position.set(0.12, 0, 0.3); pad.rotation.y = -0.5;
+      pad.add(box(0.26, 0.05, 0.11, M.consoleWhite, 0, 0.0, 0));
+      pad.add(box(0.07, 0.05, 0.12, M.consoleWhite, -0.1, 0.0, 0.05)); pad.add(box(0.07, 0.05, 0.12, M.consoleWhite, 0.1, 0.0, 0.05));
+      pad.add(box(0.1, 0.012, 0.06, M.black, 0, 0.05, 0)); pad.add(box(0.08, 0.006, 0.01, M.consoleLight, 0, 0.056, -0.05));
+      g.add(pad);
+      g.scale.setScalar(0.62); // real size: about half the height of the desk
+      var outer = new THREE.Group(); outer.add(g); return outer; // the add-pop animation scales the outer group
+    },
+    // a computer desk: monitor (shows the TV picture), keyboard, mouse, a glowing PC case and a chair
+    desk: function () {
+      var g = new THREE.Group();
+      g.add(box(1.8, 0.06, 0.78, M.woodDark, 0, 0.7, -0.6));
+      [[-0.84, -0.95], [0.84, -0.95], [-0.84, -0.27], [0.84, -0.27]].forEach(function (p) { g.add(box(0.06, 0.7, 0.06, M.black, p[0], 0, p[1])); });
+      g.add(box(0.3, 0.02, 0.18, M.black, -0.15, 0.76, -0.82));
+      g.add(box(0.05, 0.26, 0.04, M.black, -0.15, 0.78, -0.84));
+      g.add(box(0.96, 0.56, 0.04, M.black, -0.15, 0.98, -0.84));
+      var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.48), new THREE.MeshBasicMaterial({ map: M.screen, toneMapped: false }));
+      scr.position.set(-0.15, 1.26, -0.815); g.add(scr);
+      g.add(box(0.62, 0.025, 0.18, M.black, -0.15, 0.76, -0.45));
+      g.add(box(0.58, 0.006, 0.012, M.consoleLight, -0.15, 0.786, -0.37));
+      g.add(box(0.07, 0.03, 0.11, M.consoleWhite, 0.3, 0.76, -0.44));
+      g.add(box(0.26, 0.6, 0.55, M.black, 0.6, 0.0, -0.66));
+      g.add(box(0.012, 0.5, 0.012, M.pcGlow, 0.47, 0.05, -0.385));
+      var fan = new THREE.Mesh(new THREE.CircleGeometry(0.08, 16), M.pcGlow); fan.position.set(0.6, 0.42, -0.383); g.add(fan);
+      var chair = new THREE.Group(); chair.position.set(-0.15, 0, 0.35); chair.rotation.y = 0.15;
+      chair.add(cyl(0.22, 0.26, 0.04, M.black, 0, 0, 0, 10));
+      chair.add(cyl(0.035, 0.035, 0.38, M.metal, 0, 0.04, 0, 8));
+      chair.add(box(0.52, 0.09, 0.5, M.chair, 0, 0.42, 0));
+      chair.add(box(0.5, 0.62, 0.08, M.chair, 0, 0.5, 0.25));
+      chair.add(box(0.06, 0.06, 0.36, M.black, -0.28, 0.62, 0.02)); chair.add(box(0.06, 0.06, 0.36, M.black, 0.28, 0.62, 0.02));
+      g.add(chair);
+      return g;
+    },
+    // an original neon "sunset city" poster; hangs on the wall behind its footprint
+    poster: function () {
+      var g = new THREE.Group();
+      g.add(box(1.4, 0.98, 0.04, M.black, 0, 2.0, -0.48));
+      var art = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.88), new THREE.MeshStandardMaterial({ map: M.posterTex, roughness: 0.55, emissive: "#ffffff", emissiveMap: M.posterTex, emissiveIntensity: 0.25 }));
+      art.position.set(0, 2.48, -0.455); g.add(art);
+      return g;
+    },
     radio: function () {
       var g = new THREE.Group();
       g.add(box(0.55, 0.5, 0.45, M.woodLight, 0, 0)); g.add(box(0.55, 0.36, 0.3, M.woodDark, 0, 0.5, -0.02));
@@ -417,7 +533,7 @@
   function thumbnails(size) {
     if (thumbCache) return thumbCache;
     mats();
-    M.screen = M.screen || screenTex(); M.view = M.view || viewTex(); M.rugTex = M.rugTex || rugTex();
+    M.screen = M.screen || screenTex(); M.view = M.view || viewTex(); M.rugTex = M.rugTex || rugTex(); M.posterTex = M.posterTex || posterTex();
     var c = document.createElement("canvas"), px = (size || 88) * Math.min(window.devicePixelRatio || 1, 2);
     c.width = c.height = px;
     var r;
@@ -462,6 +578,7 @@
     M.screen = M.screen || screenTex();
     M.view = M.view || viewTex();
     M.rugTex = M.rugTex || rugTex();
+    M.posterTex = M.posterTex || posterTex();
     var glowTex = glowSpriteTex();
 
     // light: cool moonlight from the window side, warm fill, hemisphere
@@ -533,6 +650,7 @@
     var itemsRoot = new THREE.Group(); scene.add(itemsRoot);
     var layout = { v: 1, wall: "cream", floor: "oak", glow: true, items: [] };
     var objs = []; // parallel to layout.items
+    var flatN = 0; // rugs stacked so far (see rebuild)
     var selected = -1;
 
     function applySurfaces() {
@@ -542,19 +660,31 @@
     }
     function place(o, it) {
       var f = fp(it[0], it[3]);
-      o.position.set(it[1] + f.w / 2, 0, it[2] + f.d / 2);
+      var on = surfaceIndex(layout.items, it, layout.items.indexOf(it)), top = on >= 0 ? SURFACES[layout.items[on][0]].top : 0;
+      o.position.set(it[1] + f.w / 2, (o.userData.layer || 0) + top, it[2] + f.d / 2);
+      o.userData.baseY = o.position.y; // its resting height (on a desk, a rug's layer); tap animations return here
       o.rotation.y = it[3] * Math.PI / 2; o.userData.baseRot = o.rotation.y;
     }
     function rebuild() {
       while (itemsRoot.children.length) itemsRoot.remove(itemsRoot.children[0]);
+      flatN = 0;
       objs = layout.items.map(function (it) {
         var o = BUILD[it[0]](); o.userData.type = it[0];
+        // Rugs may overlap. At the same height the GPU can't tell which is on top and draws a
+        // striped mix of both, so each one lies a few millimetres above the one placed before it.
+        if (CATALOG[it[0]].flat) o.userData.layer = 0.004 * flatN++;
         o.traverse(function (m) { if (m.isMesh) { m.castShadow = it[0] !== "rug"; } });
         place(o, it); itemsRoot.add(o); return o;
       });
       updateLights(); updateMarker();
     }
     function updateLights() {
+      // Positions below come from each item's world matrix, which three.js only refreshes when it
+      // renders. Refresh it now: right after a rebuild, rotate or drag the matrices are stale, and
+      // the warm lights (and tree bulbs) landed in the wrong part of the room until the next edit.
+      // small things on a desk follow its height (after the desk moved or turned)
+      objs.forEach(function (o, i) { if (SMALL[layout.items[i][0]]) place(o, layout.items[i]); });
+      itemsRoot.updateMatrixWorld(true);
       // tree lights
       var pts = [], cols = [], c = new THREE.Color();
       objs.forEach(function (o) {
@@ -603,6 +733,10 @@
       var f = fp(it[0], it[3]);
       marker.scale.set(f.w, f.d, 1); markerEdge.scale.set(f.w, f.d, 1);
       marker.position.x = markerEdge.position.x = it[1] + f.w / 2; marker.position.z = markerEdge.position.z = it[2] + f.d / 2;
+      // above the highest rug, so the highlight never hides under one
+      var top = 0.004 * Math.max(0, flatN - 1), on = surfaceIndex(layout.items, it, selected);
+      if (on >= 0) top = SURFACES[layout.items[on][0]].top; // on a desk: highlight its spot on the desktop
+      marker.position.y = 0.02 + top; markerEdge.position.y = 0.025 + top;
       marker.material.color.set(bad ? "#ff6b57" : "#ffc46b"); markerEdge.material.color.set(bad ? "#ff6b57" : "#ffc46b");
     }
 
@@ -633,14 +767,49 @@
       for (var i = 0; i < hits.length; i++) { var o = hits[i].object; while (o.parent && o.parent !== itemsRoot) o = o.parent; var idx = objs.indexOf(o); if (idx >= 0) return idx; }
       return -1;
     }
+    // things standing on item i (a desk), with where they were: [[index, x, z], ...]
+    function riders(i) {
+      if (!SURFACES[layout.items[i][0]]) return [];
+      var out = [];
+      layout.items.forEach(function (it, j) { if (surfaceIndex(layout.items, it, -1) === i) out.push([j, it[1], it[2]]); });
+      return out;
+    }
+    // move the things that stood on a desk to its free spot again (after the desk moved or turned)
+    function carry(list, di) {
+      list.forEach(function (r) {
+        var it = layout.items[r[0]], spot = null;
+        cellsOf(layout.items[di]).forEach(function (c) {
+          var xz = c.split(",").map(Number);
+          if (!spot && surfaceIndex(layout.items, [it[0], xz[0], xz[1], 0], r[0]) === di) spot = xz;
+        });
+        if (spot) { it[1] = spot[0]; it[2] = spot[1]; place(objs[r[0]], it); }
+      });
+    }
     function floorCell() { if (!ray.ray.intersectPlane(plane, hit)) return null; return [hit.x, hit.z]; }
+    // the point on a desktop under the pointer, if any (so small things can be dropped onto a desk)
+    // Anywhere on a desk (top, monitor, edge) means "put it on this desk": the free cell of that desk.
+    function surfacePoint(ignore) {
+      var tops = objs.filter(function (o, i) { return i !== ignore && SURFACES[layout.items[i][0]]; });
+      var hits = tops.length ? ray.intersectObjects(tops, true) : [];
+      if (!hits.length) return null;
+      var o = hits[0].object; while (o.parent && o.parent !== itemsRoot) o = o.parent;
+      var di = objs.indexOf(o), d = layout.items[di]; if (!d) return null;
+      var cells = cellsOf(d), best = null, bd = 1e9;
+      cells.forEach(function (c) {
+        var xz = c.split(",").map(Number), probe = [layout.items[ignore][0], xz[0], xz[1], 0];
+        if (surfaceIndex(layout.items, probe, ignore) !== di) return;
+        var dist = Math.hypot(xz[0] + 0.5 - hits[0].point.x, xz[1] + 0.5 - hits[0].point.z);
+        if (dist < bd) { bd = dist; best = [xz[0] + 0.5, xz[1] + 0.5]; }
+      });
+      return best;
+    }
     canvas.style.touchAction = "none";
     canvas.addEventListener("pointerdown", function (e) {
       canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
       if (ptrs.size === 2) { var a = Array.from(ptrs.values()); pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); down = null; dragging = false; return; }
       setNdc(e);
       down = { x: e.clientX, y: e.clientY, az: orbit.az, pol: orbit.pol, moved: 0, item: pickItem() };
-      if (down.item >= 0 && opts.editable) { select(down.item); var fc = floorCell(), it = layout.items[down.item]; dragFrom = { it: it.slice(), off: fc ? [fc[0] - it[1], fc[1] - it[2]] : [0.5, 0.5] }; }
+      if (down.item >= 0 && opts.editable) { select(down.item); var fc = floorCell(), it = layout.items[down.item]; dragFrom = { it: it.slice(), off: fc ? [fc[0] - it[1], fc[1] - it[2]] : [0.5, 0.5], riders: riders(down.item) }; }
       orbit.autoT = performance.now() + 6000;
     });
     canvas.addEventListener("pointermove", function (e) {
@@ -651,11 +820,29 @@
       var dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.abs(dx) + Math.abs(dy));
       if (down.item >= 0 && opts.editable && down.moved > 4) {
         dragging = true; setNdc(e); var fc = floorCell(); if (!fc) return;
-        var it = layout.items[down.item], nx = Math.round(fc[0] - dragFrom.off[0]), nz = Math.round(fc[1] - dragFrom.off[1]);
+        var it = layout.items[down.item];
+        if (CATALOG[it[0]].wall) {
+          var best = null, bd = 1e9;
+          WALL_SPOTS.forEach(function (w) {
+            var c = spotCentre(w), d = Math.hypot(c[0] - fc[0], c[1] - fc[1]);
+            if (!fits([it[0], w[0], w[1], w[2]], down.item)) d += 100; // prefer a free spot
+            if (d < bd) { bd = d; best = w; }
+          });
+          it[1] = best[0]; it[2] = best[1]; it[3] = best[2]; place(objs[down.item], it);
+          updateMarker(!fits(it, down.item));
+          return;
+        }
+        var sp = SMALL[it[0]] ? surfacePoint(down.item) : null;
+        var nx = sp ? Math.floor(sp[0]) : Math.round(fc[0] - dragFrom.off[0]), nz = sp ? Math.floor(sp[1]) : Math.round(fc[1] - dragFrom.off[1]);
         var cand = [it[0], nx, nz, it[3]];
         var f = fp(it[0], it[3]); cand[1] = Math.max(0, Math.min(N - f.w, cand[1])); cand[2] = Math.max(0, Math.min(N - f.d, cand[2]));
-        it[1] = cand[1]; it[2] = cand[2]; place(objs[down.item], it);
-        updateMarker(!fits(it, down.item));
+        // Move only through free spots: over a taken one the item waits at the last free spot
+        // (and stays there when released) instead of jumping back to where the drag started.
+        if (fits(cand, down.item)) {
+          it[1] = cand[1]; it[2] = cand[2]; place(objs[down.item], it);
+          if (dragFrom.riders.length) carry(dragFrom.riders, down.item);
+          updateMarker(false);
+        } else updateMarker(true);
         return;
       }
       if ((down.item < 0 || !opts.editable) && down.moved > 3) {
@@ -668,7 +855,10 @@
       if (!down) return;
       if (dragging && down.item >= 0) {
         var it = layout.items[down.item];
-        if (!fits(it, down.item)) { it[1] = dragFrom.it[1]; it[2] = dragFrom.it[2]; place(objs[down.item], it); }
+        if (!fits(it, down.item)) {
+          it[1] = dragFrom.it[1]; it[2] = dragFrom.it[2]; it[3] = dragFrom.it[3]; place(objs[down.item], it);
+          dragFrom.riders.forEach(function (r) { var ri = layout.items[r[0]]; ri[1] = r[1]; ri[2] = r[2]; place(objs[r[0]], ri); });
+        }
         updateLights(); changed();
       } else if (down.moved <= 4 && down.item >= 0) interact(down.item);
       else if (down.moved <= 4 && opts.editable && down.item < 0) select(-1);
@@ -704,6 +894,8 @@
           boost.fire = now + 1800; for (var k = 0; k < 9; k++) Snd.noise(0.05, 0.25, 2200 + Math.random() * 1500, Math.random() * 0.9); break;
         case "tv": M.screen.mode = (M.screen.mode + 1) % 4; Snd.tone(880, 0.06, "square", 0.04); Snd.tone(1320, 0.08, "square", 0.04, 0.07); break;
         case "piano": Snd.tone(PIANO[pianoI % PIANO.length], 0.9, "triangle", 0.16); Snd.tone(PIANO[pianoI % PIANO.length] * 2, 0.5, "sine", 0.04); pianoI++; break;
+        case "desk": M.screen.mode = 4; for (var kk = 0; kk < 8; kk++) Snd.noise(0.02, 0.25, 3000 + Math.random() * 1500, kk * 0.07); break;
+        case "console": M.screen.mode = 4; [523, 659, 784, 1047].forEach(function (f, k) { Snd.tone(f, 0.12, "square", 0.04, k * 0.08); }); break;
         case "radio": RADIO.forEach(function (f, k) { Snd.tone(f, 0.22, "square", 0.035, k * 0.2); }); break;
         case "clock": [659, 523, 587, 392].forEach(function (f, k) { Snd.tone(f, 1.3, "sine", 0.1, k * 0.45); }); o.userData.fastUntil = now + 2200; break;
         case "cat": o.userData.act.kind = "jump"; Snd.tone(780, 0.38, "sawtooth", 0.035, 0, 430); Snd.tone(1560, 0.3, "sine", 0.02, 0, 860); break;
@@ -732,10 +924,25 @@
     function rotate() {
       if (selected < 0) return;
       var it = layout.items[selected];
+      if (CATALOG[it[0]].wall) {
+        var here = spotCentre([it[1], it[2], it[3]]), pick = null, pd = 1e9;
+        WALL_SPOTS.forEach(function (w) {
+          if (w[2] === it[3]) return;
+          var c = [it[0], w[0], w[1], w[2]], wc = spotCentre(w), d = Math.hypot(wc[0] - here[0], wc[1] - here[1]);
+          if (fits(c, selected) && d < pd) { pd = d; pick = c; }
+        });
+        if (pick) { layout.items[selected] = pick; place(objs[selected], pick); updateMarker(); changed(); }
+        return;
+      }
       for (var k = 1; k <= 4; k++) {
         var c = [it[0], it[1], it[2], (it[3] + k) % 4];
         var f = fp(c[0], c[3]); c[1] = Math.min(c[1], N - f.w); c[2] = Math.min(c[2], N - f.d);
-        if (fits(c, selected)) { layout.items[selected] = c; place(objs[selected], c); updateLights(); updateMarker(); changed(); return; }
+        if (fits(c, selected)) {
+          var rs = riders(selected);
+          layout.items[selected] = c; place(objs[selected], c);
+          if (rs.length) carry(rs, selected);
+          updateLights(); updateMarker(); changed(); return;
+        }
       }
     }
     function remove() {
@@ -784,9 +991,10 @@
         if (o.userData.pop) { var k2 = Math.min(1, (now - o.userData.pop) / 380); o.scale.setScalar(k2 < 1 ? 1 + Math.sin(k2 * Math.PI) * 0.15 - (1 - k2) * 0.9 : 1); if (k2 >= 1) o.userData.pop = 0; }
         else if (o.userData.act) {
           var A2 = o.userData.act, k3 = (now - A2.t0) / (A2.kind === "hop2" ? 700 : A2.kind === "jump" ? 600 : 420);
-          if (k3 >= 1) { o.scale.set(1, 1, 1); o.position.y = 0; o.userData.act = null; }
+          var by = o.userData.baseY || 0;
+          if (k3 >= 1) { o.scale.set(1, 1, 1); o.position.y = by; o.userData.act = null; }
           else if (A2.kind === "bounce") { var sq = Math.sin(k3 * Math.PI); o.scale.set(1 + sq * 0.08, 1 - sq * 0.14 + Math.sin(k3 * Math.PI * 2) * 0.06, 1 + sq * 0.08); }
-          else { var arc = A2.kind === "hop2" ? Math.abs(Math.sin(k3 * Math.PI * 2)) * 0.45 : Math.sin(k3 * Math.PI) * 0.75; o.position.y = arc; o.rotation.y = o.userData.baseRot + (A2.kind === "jump" ? k3 * Math.PI * 2 : 0); if (k3 > 0.98) o.rotation.y = o.userData.baseRot; }
+          else { var arc = A2.kind === "hop2" ? Math.abs(Math.sin(k3 * Math.PI * 2)) * 0.45 : Math.sin(k3 * Math.PI) * 0.75; o.position.y = by + arc; o.rotation.y = o.userData.baseRot + (A2.kind === "jump" ? k3 * Math.PI * 2 : 0); if (k3 > 0.98) o.rotation.y = o.userData.baseRot; }
         }
         var fast = o.userData.fastUntil && now < o.userData.fastUntil;
         o.traverse(function (m) {

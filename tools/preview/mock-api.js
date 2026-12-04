@@ -56,7 +56,9 @@
       }
       if (path === "/functions/v1/create-order") {
         if (Object.keys(store).some(function (k) { return store[k].email === body.email && (store[k].status === "paid" || store[k].status === "awaiting_launch"); })) return json({ error: { code: "ALREADY_HAS_ROOM" } }, 409);
-        var code = "demo" + Math.random().toString(36).slice(2, 12);
+        // Not "demo…": site.js forgets "demo…" homes once payments are open (left over from the
+        // pre-launch demo), which made a home bought in the preview vanish from "My home".
+        var code = "pv" + Math.random().toString(36).slice(2, 12);
         store[code] = Object.assign({ code: code, status: "pending", amount_amd: 600, created_at: new Date().toISOString() }, body);
         save();
         return json({ code: code, amount_amd: 600, status: "pending", payment: { mode: "mock", url: bankUrl(code, body.lang) } });

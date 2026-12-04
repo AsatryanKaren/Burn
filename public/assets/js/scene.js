@@ -661,6 +661,11 @@
         var pw = rect ? rect.width : Math.min(L.W * 0.8, 340), ph = rect ? rect.height : pw * 0.55;
         var cx = rect ? rect.left - cr0.left + pw / 2 : L.W / 2;
         var cy = rect ? L.H - (rect.top - cr0.top + ph / 2) : L.H * 0.62;
+        // from: "left" — the paper drifts in from the left edge at fire height (the Live page examples)
+        if (!rect && o.from === "left") {
+          pw = Math.min(L.W * 0.42, 260); ph = pw * 0.55;
+          cx = -pw * 0.7; cy = L.baseY + L.fh * (0.9 + Math.random() * 0.4);
+        }
         if (!gsap || reduceMotion) {
           U.burstStart.value = clock; U.intensity.value = 1.4;
           if (o.onCatch) o.onCatch();

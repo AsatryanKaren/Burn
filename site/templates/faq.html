@@ -5,13 +5,19 @@
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq_ld(faq)} | tojson }}</script>
 {% endblock %}
 {% block main %}
-<header class="page-head wrap wrap-narrow">
+<header class="page-head wrap">
   <h1>{{ t('faq.title') }}</h1>
 </header>
-<section class="wrap wrap-narrow faq-page" aria-label="{{ t('faq.title') }}">
-  <div class="faq-list">
-    {% for item in faq %}
-    <details class="faq-item"><summary>{{ item.q }}</summary><div class="answer"><p>{{ item.a }}</p></div></details>
+<section class="wrap faq-page" aria-label="{{ t('faq.title') }}">
+  {# two columns on wide screens, each one its own list, so opening an answer only moves its own column #}
+  {% set half = (faq | length + 1) // 2 %}
+  <div class="faq-cols">
+    {% for col in [faq[:half], faq[half:]] %}
+    <div class="faq-list">
+      {% for item in col %}
+      <details class="faq-item"><summary>{{ item.q }}</summary><div class="answer"><p>{{ item.a }}</p></div></details>
+      {% endfor %}
+    </div>
     {% endfor %}
   </div>
   <p class="faq-more"><a class="btn btn-fire" href="{{ url('map') }}">{{ t('landing.cta') }} →</a></p>

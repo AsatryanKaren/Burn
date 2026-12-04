@@ -1,19 +1,19 @@
 [
   {
     "q": "What is this?",
-    "a": "A New Year project that brings Armenians together in one place, wherever they live. We made a digital map of Armenia with a limited number of places: 111,111, each 500×500 m. For 600 AMD you take a place and make your own New Year home on it: a little 3D home that you decorate and can change later. Anyone can open your place and step into your home. Your place also comes with one wish, which you write on a paper. On 31 December all the wishes burn together, in one day, live on YouTube and on our website."
+    "a": "A New Year project that brings Armenians together in one place, wherever they live. We made a digital map of Armenia with a limited number of places: 111,111 virtual plots. For 600 AMD you take a place and make your own New Year home on it: a little 3D home that you decorate and can change later. Anyone can open your place and step into your home. Your place also comes with one wish, which you write on a paper. On 31 December all the wishes burn together, in one day, live on YouTube and on our website."
   },
   {
     "q": "How much does it cost?",
-    "a": "600 AMD, paid once. For that you get your place on the map with its New Year home, and one wish for the 31 December fire. The wish is included in the price: there is no extra payment for it. There are no other options and no hidden charges."
+    "a": "600 AMD, paid once. For that you get your place on the map with its New Year home, and one wish for the 31 December fire. There are no other options and no hidden charges."
   },
   {
     "q": "What do I get on the map?",
-    "a": "Your own place: one of the 111,111 places on the map of Armenia, 500×500 m each. You choose a free place and decorate your New Year home on it: a tree, a sofa, a fireplace, a cat and more. You can change your home later at any time. You also add your name (up to 30 characters) and a few words (up to 60 characters). Anyone can tap your place, open it and step into your home."
+    "a": "Your own place: one of the 111,111 places on the map of Armenia. You choose a free place and decorate your New Year home on it: a tree, a sofa, a fireplace, a cat and more. You can change your home later at any time. You also add your name (up to 30 characters) and a few words (up to 60 characters). Anyone can tap your place, open it and step into your home."
   },
   {
-    "q": "Why 25 December? And what if the map fills up?",
-    "a": "Our goal is to fill all 111,111 places before 25 December, so that as many of us as possible gather in one place for the New Year. 25 December is a goal, not a deadline: you can take a free place right up to the 31 December fire. The number of places on the current map is limited: when they are all taken, there are no free places left to take. This is only the beginning: join us, the surprises are still to come."
+    "q": "What if the map fills up?",
+    "a": "You can take a free place right up to the 31 December fire. The number of places is limited: when they are all taken, there are no free places left."
   },
   {
     "q": "How and when do I write my wish?",
@@ -29,7 +29,7 @@
   },
   {
     "q": "Am I buying real land or a real home?",
-    "a": "No. Your place is a symbolic digital marker, simply a cell of a picture, and the New Year home is a 3D animation, not a real house or flat. You do not acquire any land, property or territory, or any right to a real place. The borders on the map are approximate, drawn from public map data, and say nothing about any legal or political borders."
+    "a": "No. Your place is a virtual plot on the map: a symbolic digital marker, simply a cell of a picture, and the New Year home is a 3D animation, not a real house or flat. You do not acquire any land, property or territory, or any right to a real place. The borders on the map are approximate, drawn from public map data, and say nothing about any legal or political borders."
   },
   {
     "q": "What if someone else takes my place?",
@@ -57,11 +57,11 @@
   },
   {
     "q": "How do you help children? Are you a charity?",
-    "a": "35% of every payment goes to New Year gifts for children living in children's homes in Armenia. The \"Gifts for children\" page shows how much has been collected, updated once a day. We deliver the gifts from 25 to 30 December, openly, so that everyone can see where the money went. Afterwards we publish on the site what we bought and which children's homes received the gifts. We are not a charity but a business (a limited liability company), and you are paying for a digital service. Giving part of our revenue to gifts is our own choice, so it is not a donation from you and it is not tax-deductible."
+    "a": "35% of every payment goes to New Year gifts for children living in children's homes in Armenia. The \"Gifts for children\" page shows how much has been collected, updated once a day. We deliver the gifts from 25 to 30 December. Afterwards we publish on the site what we bought and which children's homes received the gifts. We are not a charity but a business (a limited liability company), and you are paying for a digital service. Giving part of our revenue to gifts is our own choice, so it is not a donation from you and it is not tax-deductible."
   },
   {
     "q": "Can I join the gift delivery?",
-    "a": "Yes. For transparency, anyone, blogger or not, can apply through the form on the \"Gifts for children\" page to join us on 25–30 December. Places are limited: if many people apply, we'll get in touch with each of you and give priority to those who will share it on social media. We don't film or publish the children's faces."
+    "a": "Yes. Anyone can apply through the form on the \"Gifts for children\" page to join us on 25–30 December. Places are limited: if many people apply, we'll get in touch with each of you. We don't film or publish the children's faces."
   },
   {
     "q": "Can I get a refund?",

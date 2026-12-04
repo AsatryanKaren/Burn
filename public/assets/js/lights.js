@@ -3,6 +3,13 @@
   "use strict";
   var A = window.APP, D = A.D, t = A.t, esc = A.esc, MC = window.MapCore;
   var $ = function (id) { return document.getElementById(id); };
+  // "դեկտեմբերի 21" / "21 декабря" / "December 21" in Yerevan time, from the site's own month names:
+  // some browsers have no Armenian month names and would print "December 21".
+  function dayMonth(iso) {
+    var d = new Date(new Date(iso).getTime() + 4 * 3600 * 1000), m = t("common.months");
+    if (!Array.isArray(m)) return new Date(iso).toLocaleDateString();
+    return t("common.day_month", { d: d.getUTCDate(), m: m[d.getUTCMonth()] });
+  }
   var stage = $("stage"), panel = $("panel"), form = $("designForm");
   var lang = D.lang, wide = function () { return window.innerWidth >= 980; };
   var PHONE_CELL = 16; // plot size in px after flying to it on a phone: close enough to see icons, not lost
@@ -191,7 +198,7 @@
       else { $("litMsg").textContent = t("lights.nolight"); $("litMsg").hidden = false; $("litMsg").classList.add("muted"); }
       if (c.signature) $("litSig").textContent = t("lights.lit_by", { name: c.signature });
       state.visit = { id: id, raw: c };
-      if (c.lit_at) $("litDate").textContent = t("lights.lit_on", { date: new Date(c.lit_at).toLocaleDateString(D.locale || lang, { day: "numeric", month: "long" }) });
+      if (c.lit_at) $("litDate").textContent = t("lights.lit_on", { date: dayMonth(c.lit_at) });
     }).catch(function () {});
   }
   $("litShare").addEventListener("click", function () { shareLight(state.id); });
@@ -385,7 +392,7 @@
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted && state.busy) setBusy(false); });
 
-  /* ---------- random free plot near the centre of the view ---------- */
+  /* ---------- random free plot: anywhere when zoomed out, near the view when zoomed in ---------- */
   function randomFree() {
     if (!m || !view) return;
     var c = view.toWorld(view.W / 2 - (wide() && state.mode !== "hint" ? 200 : 0), view.H / 2), free = [];
@@ -394,8 +401,11 @@
       var p = MC.cellCenter(m, id); free.push([id, Math.hypot(p[0] - c[0], p[1] - c[1])]);
     });
     if (!free.length) return;
-    free.sort(function (a, b) { return a[1] - b[1]; });
-    var pick = free[Math.floor(Math.random() * Math.min(40, free.length))][0];
+    // Zoomed out (the whole country on screen): any free place in Armenia. Zoomed in: one of the
+    // 40 closest to where you are looking, so it stays in the area you chose.
+    var zoomedOut = view.view.s <= view.fitS * 1.3;
+    if (!zoomedOut) free.sort(function (a, b) { return a[1] - b[1]; });
+    var pick = free[Math.floor(Math.random() * (zoomedOut ? free.length : Math.min(40, free.length)))][0];
     select(pick, true);
   }
   $("randomBtn").addEventListener("click", randomFree);

@@ -52,9 +52,20 @@
   var yerevanToday = new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
   if (yerevanToday < fireDate && params.get("fire") !== "1") {
     nowLabel.textContent = t("live.before");
+    document.getElementById("now").classList.add("is-before"); // no sign over the fire before the day
     var lbl = document.getElementById("burnedLabel");
     if (lbl) lbl.textContent = lbl.getAttribute("data-before");
     (function stats() { A.loadStats(true).then(A.paintStats); setTimeout(stats, 30000); })();
+    // Until then, show how it will look: sample wishes (written examples, never real ones)
+    // burn one after another with no sign. Not in the YouTube capture.
+    var samples = t("live.samples");
+    if (scene && !streamMode && !A.reduceMotion && Array.isArray(samples) && samples.length) {
+      var k = Math.floor(Math.random() * samples.length);
+      (function demo() {
+        if (document.hidden) { setTimeout(demo, 2000); return; }
+        scene.burnPaper({ text: samples[k++ % samples.length], from: "left" }).then(function () { setTimeout(demo, 2500); });
+      })();
+    }
     return;
   }
 

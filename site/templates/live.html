@@ -18,6 +18,7 @@
       <span><b data-stat="papers_burned">—</b><span id="burnedLabel" data-before="{{ t('live.waiting_label') }}">{{ t('live.burned_label') }}</span></span>
       <span><b data-stat="gift_fund_amd" data-format="price">—</b>{{ t('gifts.fund') }}</span>
     </div>
+    <a class="live-why-link" href="#why">{{ t('live.why_t') }} <span aria-hidden="true">↓</span></a>
   </div>
   <aside class="live-side" id="liveSide" data-map="{{ asset('data/map.js') }}" data-three="{{ asset('vendor/three-r128.min.js') }}" data-room="{{ asset('js/room.js') }}" aria-label="{{ t('lights.title') }}">
     <div class="ls-card">
@@ -37,18 +38,28 @@
   </div>
 </div>
 <div class="live-below">
-  <section class="section">
-    <div class="wrap wrap-narrow" style="display:flex;flex-direction:column;gap:22px">
-      <h2 class="h-section">{{ t('live.title') }}</h2>
-      <p class="lead">{{ t('live.body') }}</p>
-      <div class="stream-box" id="streamBox">
-        {% if cfg.stream.youtube_embed_id %}
-        <a class="btn btn-fire" href="https://www.youtube.com/watch?v={{ cfg.stream.youtube_embed_id }}" target="_blank" rel="noopener">{{ t('live.stream_watch') }}</a>
-        {% else %}
-        <p style="margin:0">{{ t('live.stream_soon') }}</p>
-        {% endif %}
+  <section class="section live-why" id="why" aria-labelledby="whyTitle">
+    <div class="wrap live-why-grid">
+      <h2 class="h-section" id="whyTitle">{{ t('live.why_t') }}</h2>
+      <div class="live-why-text">
+        <p>{{ t('live.why_1') }}</p>
+        <p>{{ t('live.why_2') }}</p>
+        <p class="live-why-end">{{ t('live.why_3') }}</p>
       </div>
+    </div>
+  </section>
+  <section class="section live-why live-stream" aria-labelledby="streamTitle">
+    <div class="wrap live-why-grid">
+      <h2 class="h-section" id="streamTitle">{{ t('live.title') }}</h2>
+      <div class="live-why-text">
+      <p>{{ t('live.body') }}</p>
+      {% if cfg.stream.youtube_embed_id %}
+      <div class="stream-box" id="streamBox">
+        <a class="btn btn-fire" href="https://www.youtube.com/watch?v={{ cfg.stream.youtube_embed_id }}" target="_blank" rel="noopener">{{ t('live.stream_watch') }}</a>
+      </div>
+      {% endif %}
       <div><a class="btn btn-fire" href="{{ url('map') }}">{{ t('nav.cta') }}<span class="price-tag">{{ price(cfg.products[0].price) }}</span></a></div>
+      </div>
     </div>
   </section>
 </div>

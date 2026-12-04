@@ -34,7 +34,6 @@
       <h2 class="h-sub" id="panelTitle">{{ t('room.every') }}</h2>
       <img class="lt-hint-img" src="{{ asset('img/room-preview.jpg') }}" alt="" width="720" height="530" loading="lazy">
       <p class="muted">{{ t('room.decorate_d') }}</p>
-      <p class="lt-scarce">{{ t('lights.scarce') }}</p>
       <ol class="lt-steps">
         <li>{{ t('lights.s1') }}</li><li>{{ t('lights.s2') }}</li><li>{{ t('lights.s3') }}</li>
       </ol>
@@ -175,7 +174,7 @@
           <span class="count" id="fCount">0/120</span>
         </div>
         <label class="check"><input type="checkbox" id="fShow" checked><span>{{ t('burn.show_on_stream') }}</span></label>
-        <p class="hint">{{ t('app.fire_once') }} {{ t('burn.s1_hint') }}</p>
+        <p class="hint">{{ t('burn.s1_hint') }}</p>
         <p class="error" id="fErr" role="alert"></p>
         <button type="submit" class="btn btn-fire btn-block" id="fSubmit">🔥 {{ t('app.fire_btn') }}</button>
       </form>
@@ -193,9 +192,9 @@
     <div data-view="help" hidden>
       <h2 class="h-sub">{{ t('lights.how_t') }}</h2>
       <ol class="lt-steps lt-steps-big">
-        <li><b>{{ t('lights.h1_t') }}.</b> {{ t('lights.s1') }}</li>
-        <li><b>{{ t('lights.h2_t') }}.</b> {{ t('lights.s2') }}</li>
-        <li><b>{{ t('lights.h3_t', price=price(p0)) }}.</b> {{ t('lights.s3') }}</li>
+        <li><b>{{ t('lights.h1_t') }}.</b> {{ t('lights.help_d1') }}</li>
+        <li><b>{{ t('lights.h2_t') }}.</b> {{ t('lights.help_d2') }}</li>
+        <li><b>{{ t('lights.h3_t', price=price(p0)) }}.</b> {{ t('lights.help_d3') }}</li>
         <li><b>{{ t('landing.do2_t') }}.</b> {{ t('landing.do2_d') }}</li>
       </ol>
       <div class="app-links">

@@ -43,7 +43,7 @@ const opt = { emailRequired: false };
 test("contract lists", () => {
   assert.deepEqual(ROOM_WALLS, ["cream", "sage", "night", "berry"]);
   assert.deepEqual(ROOM_FLOORS, ["oak", "walnut", "tile"]);
-  assert.equal(ROOM_ITEM_TYPES.length, 20);
+  assert.equal(ROOM_ITEM_TYPES.length, 23);
   assert.equal(ROOM_MAX_ITEMS, 40);
   assert.equal(ROOM_MAX_BYTES, 4096);
 });
@@ -281,4 +281,9 @@ test("update-room: other statuses and papers -> 409 ORDER_NOT_EDITABLE", () => {
       assert.equal(d.code, "ORDER_NOT_EDITABLE");
     }
   }
+});
+
+test("validateRoom: the game console, the wall poster and the computer desk are allowed items", () => {
+  const r = validateRoom({ v: 1, wall: "cream", floor: "oak", glow: true, items: [["console", 3, 3, 0], ["poster", 0, 0, 0], ["poster", 0, 6, 1], ["desk", 5, 5, 2]] });
+  assert.equal(r.ok, true);
 });

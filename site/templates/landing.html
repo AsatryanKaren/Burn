@@ -9,15 +9,17 @@
   </a>
   <div class="ld-shade" aria-hidden="true"></div>
   <div class="ld-inner wrap">
-    <h1 id="ldTitle">{{ t('lights.title') }}</h1>
-    <p class="lead">{{ t('lights.lead2') }}</p>
-    <a class="ld-banner" href="{{ url('map') }}">
-      <span class="ld-banner-ic" aria-hidden="true">✦</span>
-      <span class="ld-banner-t"><b>{{ t('landing.cta') }}</b><span>{{ t('landing.cta_note', price=price(p0)) }}</span></span>
+    <h1 id="ldTitle">{{ t('landing.h1') }}</h1>
+    <p class="lead">{{ t('landing.lead') }}</p>
+    <a class="ld-banner ld-banner-one" href="{{ url('map') }}">
+      <span class="ld-banner-t"><b>{{ t('landing.pick', price=price(p0)) }}</b></span>
       <span class="ld-banner-go" aria-hidden="true">→</span>
     </a>
-    <p class="ld-count"><span class="dot" aria-hidden="true"></span><span id="ldCount">{{ t('lights.progress', n='—', total=fmt(cfg.map.total_plots)) }}</span></p>
-    <p class="ld-scarce">{{ t('lights.scarce') }}</p>
+    <div class="ld-progress" aria-live="polite">
+      <div class="ld-progress-row"><span id="ldUsed">{{ t('landing.bar_used', n='—') }}</span><span id="ldLeft"></span></div>
+      <div class="ld-bar" aria-hidden="true"><i id="ldBarFill"></i></div>
+    </div>
+    <p class="ld-gift"><a href="{{ url('gifts') }}"><span aria-hidden="true">🎁</span> {{ t('landing.gift_line') }}</a></p>
   </div>
 </section>
 
@@ -31,7 +33,7 @@
       </a>
       <a class="ld-card" href="{{ url('map') }}#top" data-reveal>
         <span class="ld-card-art ld-art-visit" aria-hidden="true"><span>❤</span><span>❤</span><span>❤</span></span>
-        <span class="n">2</span><b>{{ t('landing.do2_t') }}</b><p>{{ t('landing.do2_d') }}</p><span class="link-arrow">{{ t('app.tab_top') }} →</span>
+        <span class="n">2</span><b>{{ t('landing.do2_t') }}</b><p>{{ t('landing.do2_d') }}</p><span class="link-arrow">{{ t('app.top_t') }} →</span>
       </a>
       <a class="ld-card" href="{{ url('map') }}#fire" data-reveal>
         <span class="ld-card-art ld-art-fire" aria-hidden="true"><span class="fire-card-glow"></span><span class="ld-paper">{{ cfg.next_year }}</span></span>

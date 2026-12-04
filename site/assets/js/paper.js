@@ -94,7 +94,8 @@
     var v = A.t(key);
     return v === key ? A.t(fallbackKey) : v;
   }
-  function render(html) {
+  function render(html, cls) {
+    view.className = "result" + (cls ? " " + cls : "");
     view.innerHTML = html;
     if (window.gsap && !A.reduceMotion) window.gsap.fromTo(view.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power2.out" });
   }
@@ -185,7 +186,8 @@
       var place = MC.isCell(m, id) ? MC.provName(m, id, D.lang) : "";
       var town = MC.isCell(m, id) ? MC.townName(m, id, D.lang) : null;
       var mapLink = D.urls.lights + "?cell=" + encodeURIComponent(id);
-      render(
+      // Wide screens: the result on the left, the home key on the right (above the fire).
+      render('<div class="lv-main">' +
         (paid && fromBank ? statusHead("ok", o) : "") +
         '<h1 class="result-title" style="font-size:clamp(2.2rem,9vw,4rem)">' + esc(paid ? t("lights.paper_t") : t("paper.awaiting_t")) + "</h1>" +
         '<p class="result-line">' + esc(paid ? t("lights.paper_line") : t("paper.awaiting_d")) + "</p>" +
@@ -201,7 +203,7 @@
           '<a class="btn btn-ghost" href="' + esc(mapLink) + '">' + esc(t("lights.paper_see")) + "</a></div>" : payButton(o)) +
         '<p><a class="btn btn-fire" href="' + esc(D.urls.lights + "#mine") + '">' + esc(t("app.tab_mine")) + " →</a></p>" +
         '<p><a class="link-arrow" href="' + esc(D.urls.lights) + '#fire">🔥 ' + esc(t("lights.fire_cta")) + " →</a></p>" +
-        '<div id="lKey"></div>'
+        '</div><aside class="lv-side"><div id="lKey"></div></aside>', "is-light"
       );
       var ic = document.getElementById("lIc"); if (ic) ic.appendChild(MC.iconCanvas(icon, color, 72));
       window.RoomKey.render(document.getElementById("lKey"), code);

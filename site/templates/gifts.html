@@ -3,17 +3,14 @@
 {% block description %}{{ t('gifts.body') }}{% endblock %}
 {% block main %}
 {% set p0 = cfg.products[0].price %}
-<header class="page-head wrap">
-  <h1>{{ t('gifts_page.title') }}</h1>
-  <p class="lead gp-lead">{{ t('gifts_page.lead') }}</p>
-</header>
-
-<section class="wrap gp-sec">
-  <div class="gp-panel" data-reveal>
+<section class="gp-hero wrap" aria-labelledby="gpTitle">
+  <div class="gp-intro">
+    <p class="gp-kicker">{{ t('gifts_page.kicker') }}</p>
+    <h1 id="gpTitle">{{ t('gifts_page.h1') }}</h1>
+    <p class="lead gp-lead">{{ t('gifts_page.lead') }}</p>
     <div class="gp-fund">
       <span class="gp-label">{{ t('gifts_page.fund_t') }}</span>
       <span class="gp-value" data-stat="gift_fund_amd" data-format="price">—</span>
-      <span class="gp-note" id="giftCount" data-per="{{ cfg.gifts.estimated_gift_cost }}"></span>
       <span class="gp-note">{{ t('gifts_page.fund_daily') }}</span>
     </div>
     <figure class="gp-viz" aria-hidden="true"><!-- decoration only, not a count -->
@@ -22,20 +19,14 @@
         <rect x="3.5" y="11" width="17" height="10" rx="1.2" fill="currentColor"/><rect x="2.5" y="7.6" width="19" height="4.2" rx="1" fill="currentColor"/>
         <rect x="10.9" y="7.6" width="2.2" height="13.4" fill="var(--rib)"/>
       </symbol></svg>
-      <div class="gp-boxes">{% for i in range(30) %}<svg style="animation-delay:{{ i * 40 }}ms"><use href="#gpBox"/></svg>{% endfor %}</div>
+      <div class="gp-boxes">{% for i in range(20) %}<svg style="animation-delay:{{ i * 40 }}ms"><use href="#gpBox"/></svg>{% endfor %}</div>
     </figure>
   </div>
-</section>
-
-{% include "_community.html" %}
-
-<section class="section bg-deep rule-top" id="bloggers" aria-labelledby="blTitle">
-  <div class="wrap bl-grid">
-    <div data-reveal>
-      <h2 class="h-section" id="blTitle">{{ t('gifts.blogger_t') }}</h2>
-      <p class="lead" style="margin-top:14px;max-width:44ch">{{ t('gifts_page.bl_lead') }}</p>
-    </div>
-    <form class="card bl-form" id="blForm" novalidate data-reveal>
+  <div class="gp-join" id="bloggers">
+    <div class="card gp-join-card">
+      <h2 class="h-sub" id="blTitle">{{ t('gifts.blogger_t') }}</h2>
+      <p class="muted gp-join-d">{{ t('gifts.blogger_d') }}</p>
+    <form class="bl-form" id="blForm" novalidate>
       <div class="field"><label for="blName">{{ t('gifts_page.bl_name') }}</label><input class="input" id="blName" maxlength="80" autocomplete="name"></div>
       <div class="bl-row">
         <div class="field"><label for="blLink">{{ t('gifts_page.bl_link') }}</label><input class="input" id="blLink" type="url" inputmode="url" maxlength="300" placeholder="https://instagram.com/…" autocomplete="url"></div>
@@ -48,12 +39,15 @@
       <p class="error" id="blErr" role="alert"></p>
       <button type="submit" class="btn btn-fire btn-block" id="blSubmit">{{ t('gifts_page.bl_submit') }}</button>
     </form>
-    <div class="card bl-done" id="blDone" hidden aria-live="polite">
-      <h3 class="h-sub" style="margin:0 0 8px">{{ t('gifts_page.bl_done_t') }}</h3>
-      <p class="muted" style="margin:0">{{ t('gifts_page.bl_done_d') }}</p>
+      <div class="bl-done" id="blDone" hidden aria-live="polite">
+        <h3 class="h-sub" style="margin:0 0 8px">{{ t('gifts_page.bl_done_t') }}</h3>
+        <p class="muted" style="margin:0">{{ t('gifts_page.bl_done_d') }}</p>
+      </div>
     </div>
   </div>
 </section>
+
+{% include "_community.html" %}
 
 <section class="section final">
   <div class="wrap">

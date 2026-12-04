@@ -19,7 +19,8 @@ export type RoomWall = "cream" | "sage" | "night" | "berry";
 export type RoomFloor = "oak" | "walnut" | "tile";
 export type RoomItemType =
   | "tree" | "tree_small" | "sofa" | "armchair" | "table" | "tv" | "fireplace" | "gifts" | "rug" | "lamp"
-  | "shelf" | "plant" | "piano" | "snowman" | "cat" | "dog" | "candles" | "pomegranates" | "radio" | "clock";
+  | "shelf" | "plant" | "piano" | "snowman" | "cat" | "dog" | "candles" | "pomegranates" | "radio" | "clock"
+  | "console" | "poster" | "desk";
 /** [type, x 0..7, z 0..7, r 0..3 quarter turns] */
 export type RoomItem = [RoomItemType, number, number, number];
 export interface RoomLayout {

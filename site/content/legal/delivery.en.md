@@ -1,6 +1,6 @@
 # Delivery and Payment
 
-*Last updated: 3 December 2026*
+*Last updated: 4 December 2026*
 
 {{brand.name}} sells a digital service. Nothing physical is shipped: everything is delivered online, on the website {{domain}} and, on 31 December, on our YouTube live stream.
 
@@ -10,7 +10,7 @@ There is one thing to buy, for one payment of 600 AMD.
 
 | What you buy | Price | Includes |
 |---|---|---|
-| A place on the map with a New Year home and one wish | 600 AMD | One free place of your choice on the [{{brand.name}}](/en/map/) map: one of 111,111 places of 500×500 m each. Your own 3D New Year home on it, which you decorate and can change later; anyone can open your place and look at your home. Your name (up to 30 characters) and a few words (up to 60 characters). One wish (up to 120 characters), written once, that burns together with all the others in a shared digital fire on 31 December, live on YouTube and on the website. Your home key, plus an image of your place to share. |
+| A place on the map with a New Year home and one wish | 600 AMD | One free place of your choice on the [{{brand.name}}](/en/map/) map: one of 111,111 places. Your own 3D New Year home on it, which you decorate and can change later; anyone can open your place and look at your home. Your name (up to 30 characters) and a few words (up to 60 characters). One wish (up to 120 characters), written once, that burns together with all the others in a shared digital fire on 31 December, live on YouTube and on the website. Your home key, plus an image of your place to share. |
 
 The wish is included in the price: there is no extra payment for it. Each place has exactly one wish.
 
@@ -20,7 +20,7 @@ Prices are final, shown in Armenian drams (AMD). There are no subscriptions and 
 
 ## Your place: how and when it is delivered
 
-[{{brand.name}}](/en/map/) is a digital map of Armenia with a limited number of places: 111,111, each 500×500 m. Free places can be taken right up to the 31 December fire. When every place on the current map is taken, there are no free places left.
+[{{brand.name}}](/en/map/) is a digital map of Armenia with a limited number of places: 111,111. Free places can be taken right up to the 31 December fire. When every place on the current map is taken, there are no free places left.
 
 This is a symbolic digital marker: you do not acquire any land, property or right to a real place. The borders on the map are approximate and illustrative only (see section 7 of the [Terms of Service](/en/terms/)).
 
