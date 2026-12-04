@@ -51,6 +51,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .wrap { width: 100%; margin-inline: auto; padding-left: var(--page-l); padding-right: var(--page-r); }
 .wrap-narrow { max-width: 760px; }
+.wrap-legal { max-width: 1120px; } /* legal pages: wider text, smaller side gaps */
+.wrap-legal .prose { max-width: none; }
 
 /* ---------- type ---------- */
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
