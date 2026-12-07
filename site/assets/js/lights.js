@@ -53,7 +53,7 @@
     var ids = Object.keys(mine()).map(Number).filter(function (id) { return MC.isCell(m, id); });
     $("mineEmpty").hidden = ids.length > 0;
     $("mineCard").hidden = !ids.length;
-    $("mineKey").innerHTML = "";
+    $("mineKey").innerHTML = ""; closeOut();
     if (!ids.length) return;
     $("mineName").textContent = placeTitle(myId());
     window.RoomKey.render($("mineKey"), mine()[myId()]);
@@ -67,6 +67,39 @@
   });
   $("myWish").addEventListener("click", function () { openTab("fire"); });
   $("myShare").addEventListener("click", function () { shareLight(myId()); });
+  // Log out of a home: this device forgets it (the home stays on the map and its key still works anywhere).
+  // The key is shown once more first, so it can be saved or sent before it is gone from here.
+  $("myOut").addEventListener("click", function () {
+    // Remember exactly which home is shown, so the one logged out is the one whose key was on screen.
+    var id = myId(), code = mine()[id]; if (!code) return;
+    state.outId = id; state.outCode = code;
+    $("myOutKey").innerHTML = ""; window.RoomKey.render($("myOutKey"), code);
+    $("myOutModal").hidden = false; document.body.style.overflow = "hidden";
+    $("myOutModal").scrollTop = 0; $("myOutNo").focus();
+  });
+  function closeOut() {
+    if ($("myOutModal").hidden) return;
+    $("myOutModal").hidden = true; document.body.style.overflow = "";
+    try { $("myOut").focus({ preventScroll: true }); } catch (e) {}
+  }
+  $("myOutNo").addEventListener("click", closeOut);
+  // Like the picture pop-up: a tap on the dark backdrop or Esc closes it.
+  $("myOutModal").addEventListener("click", function (e) { if (e.target === $("myOutModal")) closeOut(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("myOutModal").hidden) { e.stopPropagation(); closeOut(); } }, true);
+  $("myOutYes").addEventListener("click", function () {
+    var id = state.outId, x = mine(), code = state.outCode;
+    // Only the home that was shown, and only if this device still has it with the same key.
+    if (id == null || !code || x[id] !== code) { closeOut(); renderMine(); return; }
+    delete x[id]; A.store.set("myLights", JSON.stringify(x));
+    if (String(A.store.get("lastHome")) === String(id)) A.store.remove("lastHome");
+    A.store.remove("room:" + id); if (code) A.store.remove("fire:" + code);
+    try { if (sessionStorage.getItem("justPaid") === code) sessionStorage.removeItem("justPaid"); } catch (e) {}
+    var papers = A.store.json("papers", []) || []; if (code && papers.indexOf(code) >= 0) A.store.set("papers", JSON.stringify(papers.filter(function (c) { return c !== code; })));
+    // Reload so the header, the menu and every tab start from what this device still owns.
+    var left = Object.keys(x).length;
+    try { history.replaceState(null, "", D.urls.lights + (left ? "#mine" : "")); } catch (e) {}
+    location.reload();
+  });
   // Mystery Box for the 5 warmest homes: the owner sends the home's public link so friends visit and send warmth.
   $("myInvite").addEventListener("click", function () { shareLight(myId()); });
   function renderTop() {

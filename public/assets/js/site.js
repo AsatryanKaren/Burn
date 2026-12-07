@@ -43,6 +43,7 @@
   var store = {
     get: function (k) { try { var v = localStorage.getItem(k); return v === null && k in mem ? mem[k] : v; } catch (e) { return k in mem ? mem[k] : null; } },
     set: function (k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) {} },
+    remove: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} },
     json: function (k, dflt) { try { var v = store.get(k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
   };
 

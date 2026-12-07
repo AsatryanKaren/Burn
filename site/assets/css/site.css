@@ -634,6 +634,14 @@ body.is-app .lt-hint { display: none; }
 .mb-nudge { padding: 14px 16px 16px; border-radius: 12px; border: 1px solid rgba(255,196,107,.28); background: radial-gradient(80% 160% at 100% 0%, rgba(255,138,61,.16), transparent 62%), var(--bg-3); }
 .mb-nudge .mb-nudge-t { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1rem; line-height: 1.3; color: var(--text); }
 .mb-nudge .mb-nudge-d { margin: 6px 0 16px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.my-out { margin-top: 4px; color: var(--muted); }
+.my-out-box { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-radius: 12px; border: 1px solid rgba(255,196,107,.28); background: radial-gradient(80% 160% at 100% 0%, rgba(255,138,61,.16), transparent 62%), var(--bg-3); }
+.modal[hidden] { display: none; }
+.my-out-modal .my-out-box { width: min(440px, 100%); max-height: 100%; overflow-y: auto; background: radial-gradient(80% 160% at 100% 0%, rgba(255,138,61,.16), transparent 62%), var(--bg-3); box-shadow: 0 30px 80px -20px rgba(0,0,0,.9); }
+.my-out-modal p { max-width: none; text-align: left; }
+.my-out-box .my-out-t { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--text); }
+.my-out-box .my-out-d { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.my-out-acts { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .mb-promo { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.03); }
 .mb-promo img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
 .mb-promo-b { padding: 12px 14px 14px; }

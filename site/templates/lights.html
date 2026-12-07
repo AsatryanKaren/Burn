@@ -137,6 +137,7 @@
         <button type="button" class="btn btn-ghost btn-block" id="myWish">🔥 {{ t('app.my_wish') }}</button>
         <button type="button" class="btn btn-ghost btn-block" id="myShare">↗ {{ t('app.my_share') }}</button>
         <div id="mineKey"></div>
+        <button type="button" class="btn btn-ghost btn-block btn-sm my-out" id="myOut">{{ t('app.out_btn') }}</button>
       </div>
       <div id="mineEmpty" hidden>
         <p class="muted">{{ t('app.mine_empty') }}</p>
@@ -215,6 +216,18 @@
   </aside>
 </section>
 
+<!-- Log out of a home: the same pop-up as sharing a picture, with the key shown once more. -->
+<div class="modal my-out-modal" id="myOutModal" hidden role="dialog" aria-modal="true" aria-labelledby="myOutT">
+  <div class="my-out-box">
+    <p class="my-out-t" id="myOutT">{{ t('app.out_t') }}</p>
+    <p class="my-out-d">{{ t('app.out_d') }}</p>
+    <div id="myOutKey"></div>
+    <div class="my-out-acts">
+      <button type="button" class="btn btn-ghost btn-sm" id="myOutNo">{{ t('app.out_no') }}</button>
+      <button type="button" class="btn btn-fire btn-sm" id="myOutYes">{{ t('app.out_yes') }}</button>
+    </div>
+  </div>
+</div>
 <div class="rm" id="roomOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="rmTitle" data-three="{{ asset('vendor/three-r128.min.js') }}" data-room="{{ asset('js/room.js') }}">
   <canvas id="roomCanvas" aria-label="{{ t('room.hint') }}"></canvas>
   <div class="rm-loading" id="rmLoading"><span class="spinner" style="border-color:rgba(255,255,255,.2);border-top-color:#ffc46b"></span></div>
