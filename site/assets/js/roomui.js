@@ -75,11 +75,12 @@
   }
 
   /* ---------- visiting: warmth, visits, next room ---------- */
-  function warmedKey(id) { return "warmed:" + id; }
-  function hasWarmed(id) { return A.store.get(warmedKey(id)) === "1"; }
+  // Warmth comes from a home: remembered per sender home and room (o.warmCode is the visitor's own home key).
+  function warmedKey(id, code) { return "warmed:" + id + ":" + (code || ""); }
+  function hasWarmed(o) { return !!o.warmCode && A.store.get(warmedKey(o.cellId, o.warmCode)) === "1"; }
   function paintVisit(o) {
     $("rmWarmN").textContent = o.warmth ? A.fmt(o.warmth) : "";
-    var done = hasWarmed(o.cellId);
+    var done = hasWarmed(o);
     $("rmWarm").classList.toggle("is-on", done);
     $("rmWarmT").textContent = t(done ? "room.warmed" : "room.warm");
     $("rmVisits").textContent = o.visits ? t("room.visits", { n: A.fmt(o.visits) }) : "";
@@ -96,15 +97,24 @@
   }
   $("rmWarm").addEventListener("click", function () {
     var o = cur; if (!o || o.mode !== "view" || o.cellId == null) return;
+    // Only home owners send warmth: a visitor without a home is asked to take one.
+    if (!o.warmCode) { $("rmNeed").hidden = false; return; }
     hearts($("rmWarm"));
-    if (hasWarmed(o.cellId)) return;
-    A.store.set(warmedKey(o.cellId), "1");
+    if (hasWarmed(o)) return;
+    var key = warmedKey(o.cellId, o.warmCode);
+    A.store.set(key, "1");
     o.warmth = (o.warmth || 0) + 1; paintVisit(o);
-    A.api.fn("room-warmth", { cell_id: o.cellId, action: "warm" }).then(function (r) {
+    A.api.fn("room-warmth", { cell_id: o.cellId, action: "warm", code: o.warmCode }).then(function (r) {
       if (r && typeof r.warmth === "number" && cur === o) { o.warmth = r.warmth; paintVisit(o); }
-    }).catch(function () {});
+    }).catch(function (err) {
+      // Not counted (say, the home is not paid yet): undo, and say why.
+      A.store.set(key, ""); o.warmth = Math.max(0, (o.warmth || 1) - 1); if (cur === o) paintVisit(o);
+      var c = (err && err.code) || "UNKNOWN", k = "room.errors." + c, v = t(k);
+      A.toast(v !== k ? v : t("burn.errors.UNKNOWN"));
+    });
   });
   $("rmNext").addEventListener("click", function () { if (cur && cur.onNext) cur.onNext(); });
+  $("rmNeedGo").addEventListener("click", function () { var o = cur; close(); if (o && o.onNeedHome) o.onNeedHome(); });
 
   /* ---------- open / close ---------- */
   function paintMute() { $("rmMute").textContent = muted ? "🔇" : "🔊"; $("rmMute").setAttribute("aria-pressed", String(muted)); }
@@ -123,7 +133,7 @@
     $("rmTitle").textContent = o.title || "";
     $("rmDone").hidden = !edit; $("rmDock").hidden = !edit; $("rmSel").hidden = true;
     $("rmVisit").hidden = edit; $("rmNext").hidden = !o.onNext;
-    $("rmWarm").hidden = !!o.own;
+    $("rmWarm").hidden = !!o.own; $("rmNeed").hidden = true;
     $("rmNext").textContent = o.nextLabel || t("room.next") + " →";
     var hasMsg = !edit && (o.message || o.signature);
     $("rmMsg").hidden = !hasMsg;

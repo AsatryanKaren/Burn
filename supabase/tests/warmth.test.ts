@@ -4,6 +4,7 @@ import {
   rateLimitedDecision,
   ROOM_ACTIONS,
   validateWarmthInput,
+  warmSenderDecision,
   warmthDecision,
   warmthLimitName,
 } from "../functions/_shared/warmth.ts";
@@ -233,4 +234,30 @@ test("room-warmth: visits go by a salted hash of the visitor id, else the IP has
   assert.match(src, /addRoomVisit\(cell_id, visitor \? await sha256Hex\(cfg\.ipHashSalt \+ ":visitor:" \+ visitor\) : ipHash\)/);
   const page = readFileSync(new URL("../../site/assets/js/roomui.js", import.meta.url), "utf8");
   assert.match(page, /if \(o\.cellId != null && !o\.own\) A\.api\.fn\("room-warmth", \{ cell_id: o\.cellId, action: "visit", visitor: visitorId\(\) \}\)/);
+});
+
+// ---------------------------------------------------------------------------
+// Only home owners send warmth
+// ---------------------------------------------------------------------------
+
+test("warmth input: warm keeps a well-formed home key, visit ignores it", () => {
+  assert.deepEqual(validateWarmthInput({ cell_id: 5, action: "warm", code: "abcd1234XYZ" }), {
+    ok: true, value: { cell_id: 5, action: "warm", code: "abcd1234XYZ" },
+  });
+  assert.deepEqual(validateWarmthInput({ cell_id: 5, action: "warm", code: "bad code!" }), { ok: true, value: { cell_id: 5, action: "warm" } });
+  assert.deepEqual(validateWarmthInput({ cell_id: 5, action: "visit", code: "abcd1234XYZ" }), { ok: true, value: { cell_id: 5, action: "visit" } });
+});
+
+test("warm sender: only a paid home, never your own", () => {
+  const home = { id: 7, status: "paid", product: "light", cell_id: 100 };
+  assert.deepEqual(warmSenderDecision(home, 200), { ok: true, senderId: 7 });
+  const no = (s: Parameters<typeof warmSenderDecision>[0], cell = 200) => {
+    const r = warmSenderDecision(s, cell); return r.ok ? null : [r.status, r.code];
+  };
+  assert.deepEqual(no(null), [403, ErrorCode.HOME_REQUIRED]);
+  assert.deepEqual(no({ ...home, status: "pending" }), [403, ErrorCode.HOME_REQUIRED]);
+  assert.deepEqual(no({ ...home, status: "refunded" }), [403, ErrorCode.HOME_REQUIRED]);
+  assert.deepEqual(no({ ...home, product: "burn" }), [403, ErrorCode.HOME_REQUIRED]);
+  assert.deepEqual(no({ ...home, cell_id: null }), [403, ErrorCode.HOME_REQUIRED]);
+  assert.deepEqual(no(home, 100), [400, ErrorCode.OWN_HOME]);
 });

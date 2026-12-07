@@ -1,6 +1,7 @@
-// POST room-warmth — a visitor of a lit plot's 3D room sends warmth to its
-// owner (once per IP hash per room), or the page counts a visit.
-// Body: { "cell_id": 4321, "action": "warm" | "visit", "visitor"?: "<browser's random id>" }
+// POST room-warmth — the owner of another home sends warmth to a lit plot's
+// 3D room (once per sender home per room), or the page counts a visit.
+// Body: { "cell_id": 4321, "action": "warm" | "visit", "visitor"?: "<browser's random id>", "code"?: "<sender's home key>" }
+//   warm needs "code": a paid home of the sender's (403 HOME_REQUIRED), not this plot (400 OWN_HOME).
 //   warm  -> { "ok": true, "warmth": n, "already": bool }
 //   visit -> { "ok": true, "visits": n }   (or { "ok": true } when rate-limited)
 //
@@ -17,9 +18,9 @@
 import { getConfig } from "../_shared/env.ts";
 import { browserEndpoint, jsonResponse, readJson } from "../_shared/http.ts";
 import { ApiError } from "../_shared/errors.ts";
-import { rateLimitedDecision, validateWarmthInput, warmthDecision, warmthLimitName } from "../_shared/warmth.ts";
+import { rateLimitedDecision, validateWarmthInput, warmSenderDecision, warmthDecision, warmthLimitName } from "../_shared/warmth.ts";
 import type { WarmthDecision } from "../_shared/warmth.ts";
-import { addRoomVisit, addRoomWarmth } from "../_shared/db.ts";
+import { addRoomVisit, addRoomWarmth, findOrderByCode } from "../_shared/db.ts";
 import { requestIpHash, withinRateLimit } from "../_shared/ratelimit.ts";
 import { sha256Hex } from "../_shared/strings.ts";
 
@@ -34,13 +35,17 @@ Deno.serve(browserEndpoint(["POST"], cfg.cors, async (req) => {
   const body = await readJson(req);
   const v = validateWarmthInput(body);
   if (!v.ok) throw new ApiError(400, v.code, v.message);
-  const { cell_id, action, visitor } = v.value;
+  const { cell_id, action, visitor, code } = v.value;
 
   const ipHash = await requestIpHash(req, cfg.ipHashSalt);
   if (!(await withinRateLimit(warmthLimitName(action), ipHash))) return respond(rateLimitedDecision(action));
 
-  const rpc = action === "warm"
-    ? await addRoomWarmth(cell_id, ipHash)
-    : await addRoomVisit(cell_id, visitor ? await sha256Hex(cfg.ipHashSalt + ":visitor:" + visitor) : ipHash);
+  if (action === "warm") {
+    const sender = warmSenderDecision(code ? await findOrderByCode(code) : null, cell_id);
+    if (!sender.ok) throw new ApiError(sender.status, sender.code, sender.message);
+    // The once-only key is the sender's home, not the connection.
+    return respond(warmthDecision(action, await addRoomWarmth(cell_id, await sha256Hex(cfg.ipHashSalt + ":home:" + sender.senderId))));
+  }
+  const rpc = await addRoomVisit(cell_id, visitor ? await sha256Hex(cfg.ipHashSalt + ":visitor:" + visitor) : ipHash);
   return respond(warmthDecision(action, rpc));
 }));

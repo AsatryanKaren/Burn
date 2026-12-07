@@ -68,7 +68,13 @@
         return json(Object.assign({}, ord, { burn_number: ord.cell_id == null ? 1285 : null, gift_share_amd: ord.status === "paid" ? 210 : null }));
       }
       if (path === "/functions/v1/room-warmth") {
-        if (body.action === "warm") warm[body.cell_id] = (warm[body.cell_id] || 0) + 1;
+        if (body.action === "warm") {
+          // Same rule as the server: only a paid home sends warmth, and never to itself.
+          var snd = body.code && store[body.code];
+          if (!snd || snd.status !== "paid" || snd.cell_id == null) return json({ error: { code: "HOME_REQUIRED" } }, 403);
+          if (snd.cell_id === body.cell_id) return json({ error: { code: "OWN_HOME" } }, 400);
+          warm[body.cell_id] = (warm[body.cell_id] || 0) + 1;
+        }
         return json({ ok: true, warmth: (warm[body.cell_id] || 0) + Math.floor(hash(body.cell_id + 9) * 140), visits: Math.floor(hash(body.cell_id + 11) * 900) + 21 });
       }
       if (path === "/functions/v1/burn-wish") {

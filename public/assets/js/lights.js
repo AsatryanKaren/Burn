@@ -213,6 +213,8 @@
       window.RoomUI.open({
         mode: "view", cellId: id, layout: c.room || (mine()[id] ? loadRoom(id) : null), title: placeTitle(id), message: c.message || "", signature: c.signature || "",
         warmth: c.warmth || 0, visits: c.visits || 0, own: own, kicker: own ? t("room.kicker_own") : null,
+        // Warmth is sent from one of my homes (the one My home shows); without a home, take one first.
+        warmCode: own ? null : (mine()[myId()] || null), onNeedHome: function () { deselect(); randomFree(); },
         nextLabel: own ? "✎ " + t("room.edit_mine") : null, onNext: own ? function () { editMine(id, c.room); } : nextRoom
       });
     };

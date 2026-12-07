@@ -262,7 +262,7 @@ Paid lights stay editable: the change shows up in `get_cell` immediately.
 Visitors of a lit plot's room can **send warmth** (a heart) to its owner, once per visitor, and the page counts **visits**. Both numbers are public: `get_cell` returns `warmth` and `visits`, `get_map` returns `warm`, the 50 warmest rooms, for a "warmest rooms" list.
 
 - Only **lit** plots count (a `cell_holds` row with `expires_at = 'infinity'` whose order is `paid`, the same test as `get_map`/`get_cell`). Free and held plots → `404 NOT_LIT`.
-- One warmth per salted IP hash per room (`room_warmth_log` primary key `(cell_id, ip_hash)`). A second try changes nothing and answers the current count with `already: true`.
+- **Only home owners send warmth** (since December 2026): `warm` carries the sender's home key (`code`), which must be a `paid` light order with a plot, not the plot being warmed. One warmth per sender home per room: the `ip_hash` column of `room_warmth_log` then holds a salted hash of the sender's order id (`sha256(salt + ":home:" + order_id)`), so the primary key `(cell_id, ip_hash)` keeps it once-only. A second try changes nothing and answers the current count with `already: true`. Warmth counted before this change (one per IP) stays.
 - Visits are best-effort: every call counts one visit (no de-duplication), up to the rate limit.
 - The counters belong to the light, not the plot: if a plot is refunded and later lit by someone else, the new owner starts at 0 (old counts are hidden at once and reset on the next write).
 - `get_map().warm`: `[[cell_id, warmth], ...]`, at most 50, lit plots with `warmth > 0` only, warmest first, ties by lower `cell_id`.
@@ -271,7 +271,7 @@ Data: `room_stats(cell_id pk → map_cells, order_id → orders (the light the c
 
 #### `POST room-warmth` (verify_jwt false)
 
-Request: `{ "cell_id": 4321, "action": "warm" }` or `{ "cell_id": 4321, "action": "visit" }`.
+Request: `{ "cell_id": 4321, "action": "warm", "code": "<sender's home key>" }` or `{ "cell_id": 4321, "action": "visit" }`.
 
 Responses (200):
 
@@ -287,10 +287,11 @@ Rules and errors (checked in this order):
 - `400 CELL_INVALID` — `cell_id` is not an integer 0–299999 (a string of up to 6 digits is accepted, as in `create-order`).
 - `400 ACTION_INVALID` — `action` is not exactly `"warm"` or `"visit"`.
 - Rate limit per IP hash (invalid requests above are not counted): `warm` 30 per hour → `429 RATE_LIMITED` (`Retry-After: 600`); `visit` 300 per hour → over it the answer is `200 { "ok": true }` (never 429).
+- `warm` only: `403 HOME_REQUIRED` — no `code`, or it is not a paid home; `400 OWN_HOME` — the sender's own plot.
 - `404 NOT_LIT` — no such plot, or the plot is not lit.
 - Plus the browser-endpoint codes (`403 ORIGIN_NOT_ALLOWED`, `405`, `413 PAYLOAD_TOO_LARGE` > 8 KB, `500 INTERNAL`).
 
-Frontend: call `visit` once when a room opens; show `warmth`/`visits` from `get_cell` and update them from the `room-warmth` answer. After `warm`, show the heart as sent whether `already` is `true` or `false` (the visitor may have warmed this room before).
+Frontend: call `visit` once when a room opens; show `warmth`/`visits` from `get_cell` and update them from the `room-warmth` answer. After `warm`, show the heart as sent whether `already` is `true` or `false` (the visitor may have warmed this room before). A visitor without a home of their own is not sent to the server: the room shows a note and a button to take a place.
 
 ### Wish in the fire (migration 0013)
 

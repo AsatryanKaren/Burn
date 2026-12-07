@@ -3,7 +3,7 @@
 
 import { ErrorCode } from "./errors.ts";
 import type { Result } from "./types.ts";
-import { parseCellId } from "./validation.ts";
+import { isLightProduct, parseCellId } from "./validation.ts";
 
 export const ROOM_ACTIONS = ["warm", "visit"] as const;
 export type RoomAction = (typeof ROOM_ACTIONS)[number];
@@ -13,7 +13,12 @@ export interface WarmthInput {
   action: RoomAction;
   /** visit only: the browser's random visitor id (16–64 of A-Z a-z 0-9 _ -), when sent and well-formed. */
   visitor?: string;
+  /** warm only: the sender's own home key (order code). Only home owners can send warmth. */
+  code?: string;
 }
+
+/** An order code as the site makes it (the home key). */
+export const HOME_CODE_RE = /^[A-Za-z0-9]{8,40}$/;
 
 /** A browser visitor id as the page makes it (roomui.js): anything else is ignored. */
 export const VISITOR_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -38,7 +43,31 @@ export function validateWarmthInput(body: unknown): Result<WarmthInput> {
   const value: WarmthInput = { cell_id, action: b.action as RoomAction };
   // A missing or odd visitor id is not an error: the function falls back to the IP hash.
   if (value.action === "visit" && typeof b.visitor === "string" && VISITOR_RE.test(b.visitor)) value.visitor = b.visitor;
+  if (value.action === "warm" && typeof b.code === "string" && HOME_CODE_RE.test(b.code)) value.code = b.code;
   return { ok: true, value };
+}
+
+/** The sender's order, as far as this check needs it. */
+export interface WarmthSender { id: number; status: string; product: string; cell_id: number | null }
+
+/**
+ * Who may send warmth: only the owner of a paid home (a light order with a
+ * plot), and never to their own home. One warmth per sender home per room:
+ * the returned id keys the database's once-only check.
+ *   no code / unknown / unpaid / not a home -> 403 HOME_REQUIRED
+ *   the sender's own plot                   -> 400 OWN_HOME
+ */
+export function warmSenderDecision(
+  sender: WarmthSender | null,
+  cellId: number,
+): { ok: true; senderId: number } | { ok: false; status: 400 | 403; code: string; message: string } {
+  if (!sender || sender.status !== "paid" || !isLightProduct(sender.product) || sender.cell_id === null) {
+    return { ok: false, status: 403, code: ErrorCode.HOME_REQUIRED, message: "Only home owners can send warmth." };
+  }
+  if (sender.cell_id === cellId) {
+    return { ok: false, status: 400, code: ErrorCode.OWN_HOME, message: "You can't send warmth to your own home." };
+  }
+  return { ok: true, senderId: sender.id };
 }
 
 /** The rate limit (LIMITS in ratelimit.ts) each action counts against. */
