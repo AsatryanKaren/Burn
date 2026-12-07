@@ -127,6 +127,11 @@
       <h2 class="h-sub">{{ t('app.mine_t') }}</h2>
       <div id="mineCard" class="my-card" hidden>
         <p class="my-place" id="mineName"></p>
+        <div class="mb-nudge">
+          <p class="mb-nudge-t">🎁 {{ t('app.mbn_t') }}</p>
+          <p class="mb-nudge-d">{{ t('app.mbn_d') }}</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="myInvite">↗ {{ t('app.mbn_btn') }}</button>
+        </div>
         <button type="button" class="btn btn-fire btn-block" id="myEnter">{{ t('app.my_enter') }} →</button>
         <button type="button" class="btn btn-ghost btn-block" id="myShow">📍 {{ t('app.my_show') }}</button>
         <button type="button" class="btn btn-ghost btn-block" id="myWish">🔥 {{ t('app.my_wish') }}</button>
@@ -141,6 +146,14 @@
 
     <div data-view="top" hidden>
       <h2 class="h-sub">{{ t('app.top_t') }}</h2>
+      <div class="mb-promo">
+        <img src="{{ asset('img/mysterybox-collab.jpg') }}" alt="Light Armenia × Mystery Box" width="1200" height="600" loading="lazy">
+        <div class="mb-promo-b">
+          <p class="mb-promo-t">{{ t('app.mb_t') }}</p>
+          <p class="mb-promo-d">{{ t('app.mb_d') }}</p>
+          <a class="mb-promo-l" href="https://www.instagram.com/mysteryboxes.am/" target="_blank" rel="noopener">@mysteryboxes.am ↗</a>
+        </div>
+      </div>
       <div id="topList" class="app-list"></div>
       <p class="muted" id="topEmpty" hidden>{{ t('app.top_empty') }}</p>
       <button type="button" class="btn btn-ghost btn-block" id="randomRoom">🏠 {{ t('app.random_room') }}</button>

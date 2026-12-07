@@ -67,6 +67,8 @@
   });
   $("myWish").addEventListener("click", function () { openTab("fire"); });
   $("myShare").addEventListener("click", function () { shareLight(myId()); });
+  // Mystery Box for the 5 warmest homes: the owner sends the home's public link so friends visit and send warmth.
+  $("myInvite").addEventListener("click", function () { shareLight(myId()); });
   function renderTop() {
     var warm = (state.lastMap && state.lastMap.warm) || [];
     $("topEmpty").hidden = warm.length > 0;
