@@ -4,7 +4,6 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getConfig } from "./env.ts";
 import { ApiError, ErrorCode } from "./errors.ts";
-import { ROOM_HOLDING_STATUSES } from "./validation.ts";
 import type { PendingAttempt } from "./ameria-settle.ts";
 import type {
   Lang,
@@ -80,14 +79,6 @@ export async function findOrderByCode(code: string): Promise<OrderRow | null> {
   const { data, error } = await db().from("orders").select(ORDER_COLUMNS).eq("code", code).maybeSingle();
   if (error) throw dbError("findOrderByCode", error);
   return data as OrderRow | null;
-}
-
-/** One room per person: does this email already hold a light? */
-export async function emailHasRoom(email: string): Promise<boolean> {
-  const { data, error } = await db().from("orders").select("id").eq("email", email)
-    .in("product", ["light", "light_big"]).in("status", ROOM_HOLDING_STATUSES).limit(1);
-  if (error) throw dbError("emailHasRoom", error);
-  return (data ?? []).length > 0;
 }
 
 export async function findOrderByProviderNum(num: number): Promise<OrderRow | null> {

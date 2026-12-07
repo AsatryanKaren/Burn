@@ -17,7 +17,7 @@ We process personal data in line with the Law of the Republic of Armenia on Prot
 | Your wish text (up to 120 characters) | To burn it in the fire and, if you allowed it and it passed moderation, show it publicly | Only if you write a wish |
 | Your place: where it is on the map, how it looks and your home | To show your place and home on the map to visitors | Yes |
 | Your name (up to 30 characters) and a few words (up to 60 characters) on your place | To show them publicly with your place (after they pass moderation) | Yes |
-| Email address | So that each person has one New Year home, to send you your home key again if you lose it, and to contact you about your order | Yes |
+| Email address | To send you your home key again if you lose it, and to contact you about your order | Yes |
 | Language you chose | To show pages in your language | Yes |
 | Order and payment status | To deliver the service, handle refunds and keep accounting records | Yes |
 | A salted hash of your IP address | To protect the service from abuse (for example, limiting how many orders can be made in a short time) | Yes |

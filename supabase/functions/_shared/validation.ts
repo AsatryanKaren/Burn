@@ -32,8 +32,6 @@ export const TEXT_MAX = 120;
 /** A light's message (orders.text for light products). */
 export const LIGHT_TEXT_MAX = 60;
 export const SIGNATURE_MAX = 30;
-/** Order statuses that mean an email already has its one room. Abandoned payments stay free to retry. */
-export const ROOM_HOLDING_STATUSES = ["paid", "awaiting_launch"];
 /**
  * Plot ids: row * 540 + col on the 540 x 537 grid of the 111,111-plot map
  * (0004_cells_seed), so every id is < 290,000. Whether the id is a plot is

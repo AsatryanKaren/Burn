@@ -5,15 +5,6 @@
   var root = new URL("../../", document.currentScript.src);  // the preview's top folder
   function bankUrl(code, lang) { return new URL("preview-bank/index.html?code=" + encodeURIComponent(code) + "&lang=" + (lang || "hy"), root).href; }
   var store = (function () { try { return JSON.parse(localStorage.getItem("previewOrders") || "{}"); } catch (e) { return {}; } })();
-  // One room per email in the demo too: keep the first order for each email.
-  (function () {
-    var seen = {};
-    Object.keys(store).sort(function (a, b) { return String(store[a].created_at).localeCompare(String(store[b].created_at)); }).forEach(function (k) {
-      var e = store[k].email; if (store[k].cell_id == null || !e) return;
-      if (seen[e]) delete store[k]; else seen[e] = true;
-    });
-    try { localStorage.setItem("previewOrders", JSON.stringify(store)); } catch (e) {}
-  })();
   function save() { try { localStorage.setItem("previewOrders", JSON.stringify(store)); } catch (e) {} }
   function json(body, status) { return Promise.resolve(new Response(JSON.stringify(body), { status: status || 200, headers: { "Content-Type": "application/json" } })); }
   function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -55,7 +46,6 @@
           warmth: (warm[body.p_cell_id] || 0) + Math.floor(hash(body.p_cell_id + 9) * 140), visits: Math.floor(hash(body.p_cell_id + 11) * 900) + 20 });
       }
       if (path === "/functions/v1/create-order") {
-        if (Object.keys(store).some(function (k) { return store[k].email === body.email && (store[k].status === "paid" || store[k].status === "awaiting_launch"); })) return json({ error: { code: "ALREADY_HAS_ROOM" } }, 409);
         // Not "demo…": site.js forgets "demo…" homes once payments are open (left over from the
         // pre-launch demo), which made a home bought in the preview vanish from "My home".
         var code = "pv" + Math.random().toString(36).slice(2, 12);

@@ -262,8 +262,7 @@
       "SIGNATURE_REJECTED": "We can't accept this signature",
       "TEXT_TOO_LONG": "Your words are too long: up to 60 characters",
       "EMPTY": "Write a few words",
-      "SIGNATURE_REQUIRED": "Add your name",
-      "ALREADY_HAS_ROOM": "This email already has a New Year home. Open your home link or write to us."
+      "SIGNATURE_REQUIRED": "Add your name"
     },
     "paper_t": "This place is yours",
     "paper_line": "Your place is now on the map of Armenia.",
@@ -299,9 +298,7 @@
     "demo_bar": "Demo",
     "demo_end": "End",
     "email_label": "Your email",
-    "email_ph": "ani@gmail.com",
-    "own_t": "You already have a New Year home",
-    "own_d": "Everyone can have one New Year home. Enter yours, or tap a taken place to visit someone else's."
+    "email_ph": "ani@gmail.com"
   },
   "room": {
     "decorate_d": "Choose a place on the map and it becomes your own New Year home. Decorate it with a tree, a sofa, a fireplace and whatever you love. Guests can step inside and send you warmth.",

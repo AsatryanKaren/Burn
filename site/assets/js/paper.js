@@ -181,6 +181,7 @@
       // Opening the private link is what makes this device remember the room.
       var mine = A.store.json("myLights", {}) || {};
       if (MC.isCell(m, id) && mine[id] !== code) { mine[id] = code; A.store.set("myLights", JSON.stringify(mine)); A.showMyRoom(); }
+      if (MC.isCell(m, id)) A.store.set("lastHome", String(id)); // My home opens on the home whose key was opened last
       // One place for everything: the room key goes straight to My room. Only a return from the bank stays here to confirm.
       if (paid && !fromBank && MC.isCell(m, id)) { location.replace(D.urls.lights + "#mine"); return; }
       var place = MC.isCell(m, id) ? MC.provName(m, id, D.lang) : "";

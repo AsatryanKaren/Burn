@@ -17,7 +17,7 @@
   var m = null, view = null, state = { id: -1, mode: "hint", busy: false, cellReq: 0 }, litRows = [], heldRows = [];
 
   /* ---------- panel views ---------- */
-  var TAB_OF = { hint: "map", lit: "map", held: "map", design: "map", saved: "map", hasRoom: "map", mine: "mine", fire: "fire", fireSaved: "fire", top: "top", help: "help" };
+  var TAB_OF = { hint: "map", lit: "map", held: "map", design: "map", saved: "map", mine: "mine", fire: "fire", fireSaved: "fire", top: "top", help: "help" };
   function showView(name) {
     state.mode = name;
     // Someone who has a place doesn't need the introduction: "closed" really hides the side panel.
@@ -55,11 +55,11 @@
     $("mineCard").hidden = !ids.length;
     $("mineKey").innerHTML = "";
     if (!ids.length) return;
-    $("mineName").textContent = placeTitle(ids[0]);
-    window.RoomKey.render($("mineKey"), mine()[ids[0]]);
+    $("mineName").textContent = placeTitle(myId());
+    window.RoomKey.render($("mineKey"), mine()[myId()]);
   }
   // My room: one card, four plain actions.
-  function myId() { return Number(Object.keys(mine())[0]); }
+  function myId() { var last = A.store.get("lastHome"); return last && mine()[last] ? Number(last) : Number(Object.keys(mine())[0]); }
   $("myEnter").addEventListener("click", function () { var id = myId(); state.id = id; visit(id); });
   $("myShow").addEventListener("click", function () {
     var id = myId(); showView("hint"); state.id = id; view.select(id); setUrl(id);
@@ -274,8 +274,6 @@
     if (state.mode === "design" && view) view.setGhost({ id: state.id, icon: val("icon"), color: val("color"), big: product === "light_big" });
   }
   function showDesign(id) {
-    // One room per person: someone who has a place gets the way into it, not a second form.
-    if (Object.keys(mine()).length) return showView("hasRoom");
     $("dPlace").innerHTML = placeHtml(id); $("dNear").textContent = nearText(id);
     paintRoomButton(id);
     $("lErr").textContent = "";
@@ -329,9 +327,6 @@
   }
   $("litEdit").addEventListener("click", function () { editMine(state.id, state.visit && state.visit.id === state.id && state.visit.raw ? state.visit.raw.room : null); });
   $("savedEnter").addEventListener("click", function () { visit(state.savedId, state.savedData); });
-  $("ownEnter").addEventListener("click", function () {
-    var id = Number(Object.keys(mine())[0]); state.id = id; visit(id);
-  });
   $("savedFire").addEventListener("click", function () { openTab("fire"); });
 
   function remember(code) {
