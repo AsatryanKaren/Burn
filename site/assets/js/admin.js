@@ -168,21 +168,42 @@
   });
 
   /* ---------- gift sign-ups (the Gifts page form) ---------- */
+  // One row per email (the newest sign-up; "×3" when someone sent the form more than once).
+  // Rows can be hidden; the hidden emails are remembered in this browser only.
+  var gfAll = [], gfShowHidden = false;
+  function gfHidden() { try { return JSON.parse(localStorage.getItem("adminGiftsHidden") || "[]") || []; } catch (e) { return []; } }
+  function gfSetHidden(list) { try { localStorage.setItem("adminGiftsHidden", JSON.stringify(list)); } catch (e) {} }
+  function gfKey(g) { return String(g.email || "").trim().toLowerCase(); }
+  function renderGifts() {
+    var hidden = gfHidden(), seen = {}, people = [];
+    gfAll.forEach(function (g) { var k = gfKey(g); if (seen[k]) { seen[k].times++; return; } seen[k] = { g: g, times: 1, key: k }; people.push(seen[k]); });
+    var shown = people.filter(function (p) { return gfShowHidden || hidden.indexOf(p.key) < 0; }), nHidden = people.length - people.filter(function (p) { return hidden.indexOf(p.key) < 0; }).length;
+    var visible = people.length - nHidden;
+    $("gfCount").textContent = visible + (visible === 1 ? " person" : " people");
+    $("gfToggle").hidden = !nHidden; $("gfToggle").textContent = gfShowHidden ? "Hide hidden" : "Show hidden (" + nHidden + ")";
+    if (!shown.length) { $("gfRows").innerHTML = '<tr><td colspan="9" class="empty">' + (gfAll.length ? "Everyone is hidden." : "No sign-ups yet.") + "</td></tr>"; return; }
+    // Links are shown as text and only made clickable when they are plain http(s) addresses.
+    var link = function (u) { return /^https?:\/\//i.test(u || "") ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + "</a>" : esc(u || ""); };
+    $("gfRows").innerHTML = shown.map(function (p) {
+      var g = p.g, isHidden = hidden.indexOf(p.key) >= 0;
+      return '<tr data-key="' + esc(p.key) + '"' + (isHidden ? ' style="opacity:.5"' : "") + "><td>" + esc(when(g.created_at)) + (p.times > 1 ? ' <span class="hint">×' + p.times + "</span>" : "") +
+        "</td><td>" + esc(g.name || "") + '</td><td class="t">' + link(g.link) + "</td><td>" + esc(g.platform || "") +
+        '</td><td><a href="mailto:' + esc(g.email || "") + '">' + esc(g.email || "") + "</a></td><td>" + esc(g.phone || "") + '</td><td class="t">' + esc(g.message || "") + "</td><td>" + esc(g.lang || "") +
+        '</td><td><button type="button" class="btn btn-ghost btn-sm" data-gf-hide>' + (isHidden ? "Unhide" : "Hide") + "</button></td></tr>";
+    }).join("");
+  }
   function loadGifts() {
-    $("gfRows").innerHTML = '<tr><td colspan="8" class="empty">Loading…</td></tr>'; $("gfCount").textContent = "";
-    call("list_bloggers").then(function (r) {
-      var rows = (r && r.rows) || [];
-      $("gfCount").textContent = rows.length + (rows.length === 1 ? " person" : " people");
-      if (!rows.length) { $("gfRows").innerHTML = '<tr><td colspan="8" class="empty">No sign-ups yet.</td></tr>'; return; }
-      // Links are shown as text and only made clickable when they are plain http(s) addresses.
-      var link = function (u) { return /^https?:\/\//i.test(u || "") ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + "</a>" : esc(u || ""); };
-      $("gfRows").innerHTML = rows.map(function (g) {
-        return "<tr><td>" + esc(when(g.created_at)) + "</td><td>" + esc(g.name || "") + '</td><td class="t">' + link(g.link) + "</td><td>" + esc(g.platform || "") +
-          '</td><td><a href="mailto:' + esc(g.email || "") + '">' + esc(g.email || "") + "</a></td><td>" + esc(g.phone || "") + '</td><td class="t">' + esc(g.message || "") + "</td><td>" + esc(g.lang || "") + "</td></tr>";
-      }).join("");
-    }).catch(onErr);
+    $("gfRows").innerHTML = '<tr><td colspan="9" class="empty">Loading…</td></tr>'; $("gfCount").textContent = "";
+    call("list_bloggers").then(function (r) { gfAll = (r && r.rows) || []; renderGifts(); }).catch(onErr);
   }
   $("gfReload").addEventListener("click", loadGifts);
+  $("gfToggle").addEventListener("click", function () { gfShowHidden = !gfShowHidden; renderGifts(); });
+  $("gfRows").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-gf-hide]"); if (!b) return;
+    var k = b.closest("tr").getAttribute("data-key"), list = gfHidden(), i = list.indexOf(k);
+    if (i >= 0) list.splice(i, 1); else list.push(k);
+    gfSetHidden(list); renderGifts();
+  });
 
   /* ---------- export ---------- */
   document.querySelectorAll("[data-export]").forEach(function (b) {

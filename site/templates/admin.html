@@ -84,10 +84,11 @@
     <div class="adm-bar">
       <strong id="gfCount"></strong>
       <button type="button" class="btn btn-ghost btn-sm" id="gfReload">Reload</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="gfToggle" hidden></button>
       <button type="button" class="btn btn-ghost btn-sm" data-export="bloggers_csv">Download CSV</button>
     </div>
-    <p class="hint">People who joined from the Gifts page form, newest first.</p>
-    <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Date</th><th>Name</th><th>Link</th><th>Platform</th><th>Email</th><th>Phone</th><th>Message</th><th>Lang</th></tr></thead><tbody id="gfRows"></tbody></table></div>
+    <p class="hint">People who joined from the Gifts page form, newest first, one row per email (×2, ×3 = sent the form more than once). Hidden rows are remembered in this browser only.</p>
+    <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Date</th><th>Name</th><th>Link</th><th>Platform</th><th>Email</th><th>Phone</th><th>Message</th><th>Lang</th><th></th></tr></thead><tbody id="gfRows"></tbody></table></div>
   </section>
 
   <section id="export" hidden>
