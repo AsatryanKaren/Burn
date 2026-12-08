@@ -21,6 +21,9 @@ body.admin { overflow-x: hidden; font-size: 15px; }
 .adm-item .txt { font-family: var(--serif); font-size: 18px; overflow-wrap: anywhere; }
 .adm-item .meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 .adm-item .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.gf-tpl { margin: 0 0 14px; }
+.gf-tpl summary { cursor: pointer; }
+.gf-tpl textarea { width: 100%; resize: vertical; font: inherit; line-height: 1.5; }
 .adm-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 .adm-table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 900px; }
 .adm-table th, .adm-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

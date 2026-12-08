@@ -88,6 +88,26 @@
       <button type="button" class="btn btn-ghost btn-sm" data-export="bloggers_csv">Download CSV</button>
     </div>
     <p class="hint">People who joined from the Gifts page form, newest first, one row per email (×2, ×3 = sent the form more than once). Hidden rows are remembered in this browser only.</p>
+    <details class="adm-card gf-tpl" open>
+      <summary><strong>Email template</strong> <span class="hint">· clicking an email below opens Gmail with this text</span></summary>
+      <label class="hint" for="gfSubj">Subject</label>
+      <input class="input" id="gfSubj" readonly value="Շնորհակալություն, որ միացաք մեզ 🎄">
+      <label class="hint" for="gfBody">Text</label>
+      <textarea class="input" id="gfBody" rows="14" readonly>Բարև Ձեզ,
+
+Շնորհակալ ենք, որ որոշեցիք միանալ Հայաստանի մանկատներում ապրող երեխաներին ամանորյա նվերներ հանձնելուն։ Ձեր օգնությունը մեզ համար շատ կարևոր է։
+
+Մինչև դեկտեմբերի 25-ը մենք կկապվենք Ձեզ հետ՝ պայմանավորվելու այն օրվա և ժամի մասին, երբ կկարողանաք մասնակցել։
+
+Նորություններին հետևելու համար միացեք մեր Telegram ալիքին՝ t.me/amanor2027
+
+Հարցերի դեպքում պարզապես պատասխանեք այս նամակին։
+
+Ջերմորեն՝
+Light Armenia թիմ
+lightarmenia.com</textarea>
+      <div class="adm-bar"><button type="button" class="btn btn-ghost btn-sm" data-gf-copy="gfSubj">Copy subject</button><button type="button" class="btn btn-ghost btn-sm" data-gf-copy="gfBody">Copy text</button></div>
+    </details>
     <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Date</th><th>Name</th><th>Link</th><th>Platform</th><th>Email</th><th>Phone</th><th>Message</th><th>Lang</th><th></th></tr></thead><tbody id="gfRows"></tbody></table></div>
   </section>
 

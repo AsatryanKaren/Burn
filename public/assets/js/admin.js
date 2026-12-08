@@ -173,6 +173,17 @@
   var gfAll = [], gfShowHidden = false;
   function gfHidden() { try { return JSON.parse(localStorage.getItem("adminGiftsHidden") || "[]") || []; } catch (e) { return []; } }
   function gfSetHidden(list) { try { localStorage.setItem("adminGiftsHidden", JSON.stringify(list)); } catch (e) {} }
+  // A new Gmail message to this person, with the saved template as subject and text.
+  function gmailUrl(email) {
+    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email || "") +
+      "&su=" + encodeURIComponent($("gfSubj").value) + "&body=" + encodeURIComponent($("gfBody").value);
+  }
+  document.querySelectorAll("[data-gf-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = $(b.getAttribute("data-gf-copy")).value, label = b.textContent;
+      navigator.clipboard.writeText(v).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = label; }, 1500); });
+    });
+  });
   function gfKey(g) { return String(g.email || "").trim().toLowerCase(); }
   function renderGifts() {
     var hidden = gfHidden(), seen = {}, people = [];
@@ -188,7 +199,7 @@
       var g = p.g, isHidden = hidden.indexOf(p.key) >= 0;
       return '<tr data-key="' + esc(p.key) + '"' + (isHidden ? ' style="opacity:.5"' : "") + "><td>" + esc(when(g.created_at)) + (p.times > 1 ? ' <span class="hint">×' + p.times + "</span>" : "") +
         "</td><td>" + esc(g.name || "") + '</td><td class="t">' + link(g.link) + "</td><td>" + esc(g.platform || "") +
-        '</td><td><a href="mailto:' + esc(g.email || "") + '">' + esc(g.email || "") + "</a></td><td>" + esc(g.phone || "") + '</td><td class="t">' + esc(g.message || "") + "</td><td>" + esc(g.lang || "") +
+        '</td><td><a href="' + esc(gmailUrl(g.email)) + '" target="_blank" rel="noopener noreferrer" title="Write in Gmail">' + esc(g.email || "") + "</a></td><td>" + esc(g.phone || "") + '</td><td class="t">' + esc(g.message || "") + "</td><td>" + esc(g.lang || "") +
         '</td><td><button type="button" class="btn btn-ghost btn-sm" data-gf-hide>' + (isHidden ? "Unhide" : "Hide") + "</button></td></tr>";
     }).join("");
   }
