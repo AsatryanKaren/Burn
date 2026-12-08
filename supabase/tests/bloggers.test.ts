@@ -133,6 +133,7 @@ test("error body carries field only when set", async () => {
 
 test("bloggers_csv export", () => {
   assert.ok((ADMIN_ACTIONS as readonly string[]).includes("bloggers_csv"));
+  assert.ok((ADMIN_ACTIONS as readonly string[]).includes("list_bloggers"));
   const csv = bloggersCsv([
     {
       id: 1, created_at: "2026-10-27T10:00:00Z", status: "new", name: "Anna", link: "https://instagram.com/anna",

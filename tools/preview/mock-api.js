@@ -58,6 +58,15 @@
         store[body.code].status = "pending"; save();
         return json({ payment: { mode: "mock", url: bankUrl(body.code, body.lang) } });
       }
+      // Admin page in the preview: any token works; made-up gift sign-ups to see the table.
+      if (path === "/functions/v1/admin") {
+        if (body.action === "stats") return json({ orders_by_status: {}, waitlist_count: 0, papers_burned: 0, pending_moderation: 0, lights_lit: 0, bloggers_count: 2 });
+        if (body.action === "list_bloggers") return json({ rows: [
+          { id: 2, created_at: "2026-12-07T18:40:00Z", status: "new", name: "Test Person", link: "https://instagram.com/test", platform: "instagram", audience: null, email: "test@example.com", phone: "+374 00 000000", message: "Կուզեմ միանալ", lang: "hy" },
+          { id: 1, created_at: "2026-12-05T10:00:00Z", status: "new", name: "Second Test", link: "not a link", platform: "other", audience: null, email: "second@example.com", phone: null, message: null, lang: "en" }] });
+        if (body.action === "bloggers_csv") return json({ csv: "id,name\n1,Test" });
+        return json({ orders: [], rows: [] });
+      }
       if (path === "/functions/v1/order-status") {
         var c = (url.match(/code=([^&]+)/) || [])[1], ord = store[c];
         // Sample orders for opening a result page directly: /payment/<result>/?c=preview…

@@ -18,6 +18,7 @@
     <button type="button" data-tab="tx" aria-pressed="false">Transactions</button>
     <button type="button" data-tab="moderation" aria-pressed="false">Moderation</button>
     <button type="button" data-tab="orders" aria-pressed="false">Orders</button>
+    <button type="button" data-tab="gifts" aria-pressed="false">Gift sign-ups</button>
     <button type="button" data-tab="export" aria-pressed="false">Export</button>
   </nav>
   <button type="button" class="btn btn-ghost btn-sm" id="logout" hidden>Sign out</button>
@@ -79,6 +80,16 @@
     <button type="button" class="btn btn-ghost btn-sm" id="ordMore" hidden>Load more</button>
   </section>
 
+  <section id="gifts" hidden>
+    <div class="adm-bar">
+      <strong id="gfCount"></strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="gfReload">Reload</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-export="bloggers_csv">Download CSV</button>
+    </div>
+    <p class="hint">People who joined from the Gifts page form, newest first.</p>
+    <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Date</th><th>Name</th><th>Link</th><th>Platform</th><th>Email</th><th>Phone</th><th>Message</th><th>Lang</th></tr></thead><tbody id="gfRows"></tbody></table></div>
+  </section>
+
   <section id="export" hidden>
     <div class="adm-grid">
       <div class="adm-card"><h2>Waitlist</h2><p class="hint">Emails of people who asked to be told when payments open.</p><button type="button" class="btn btn-ghost" data-export="waitlist_csv">Download CSV</button></div>
@@ -87,7 +98,7 @@
     </div>
   </section>
 </main>
-<script src="/assets/js/admin.js?v=19cc61a06f" defer></script>
+<script src="/assets/js/admin.js?v=f2ddeb346d" defer></script>
 <script src="/assets/js/admin-tx.js?v=4e61f50aa3" defer></script>
 </body>
 </html>

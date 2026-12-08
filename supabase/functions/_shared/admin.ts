@@ -14,6 +14,7 @@ export const ADMIN_ACTIONS = [
   "waitlist_csv",
   "awaiting_launch_csv",
   "bloggers_csv",
+  "list_bloggers",
 ] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 

@@ -43,18 +43,19 @@
   });
   $("logout").addEventListener("click", function () {
     token = null; try { sessionStorage.removeItem("adminToken"); } catch (e) {}
-    ["overview", "tx", "moderation", "orders", "export"].forEach(function (s) { $(s).hidden = true; });
+    ["overview", "tx", "moderation", "orders", "gifts", "export"].forEach(function (s) { $(s).hidden = true; });
     if (window.AdminTx) window.AdminTx.reset();
     signedIn(false);
   });
 
   /* ---------- tabs ---------- */
   function show(tab) {
-    ["overview", "tx", "moderation", "orders", "export"].forEach(function (s) { $(s).hidden = s !== tab; });
+    ["overview", "tx", "moderation", "orders", "gifts", "export"].forEach(function (s) { $(s).hidden = s !== tab; });
     document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tab") === tab)); });
     if (tab === "overview") call("stats").then(renderStats).catch(onErr);
     if (tab === "moderation") loadModeration();
     if (tab === "orders") loadOrders(true);
+    if (tab === "gifts") loadGifts();
     if (window.AdminTx) window.AdminTx.show(tab === "tx");
   }
   document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
@@ -165,6 +166,23 @@
     b.disabled = true;
     call("mark_refunded", { code: code }).then(function () { loadOrders(true); }).catch(function (err) { b.disabled = false; onErr(err); });
   });
+
+  /* ---------- gift sign-ups (the Gifts page form) ---------- */
+  function loadGifts() {
+    $("gfRows").innerHTML = '<tr><td colspan="8" class="empty">Loading…</td></tr>'; $("gfCount").textContent = "";
+    call("list_bloggers").then(function (r) {
+      var rows = (r && r.rows) || [];
+      $("gfCount").textContent = rows.length + (rows.length === 1 ? " person" : " people");
+      if (!rows.length) { $("gfRows").innerHTML = '<tr><td colspan="8" class="empty">No sign-ups yet.</td></tr>'; return; }
+      // Links are shown as text and only made clickable when they are plain http(s) addresses.
+      var link = function (u) { return /^https?:\/\//i.test(u || "") ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + "</a>" : esc(u || ""); };
+      $("gfRows").innerHTML = rows.map(function (g) {
+        return "<tr><td>" + esc(when(g.created_at)) + "</td><td>" + esc(g.name || "") + '</td><td class="t">' + link(g.link) + "</td><td>" + esc(g.platform || "") +
+          '</td><td><a href="mailto:' + esc(g.email || "") + '">' + esc(g.email || "") + "</a></td><td>" + esc(g.phone || "") + '</td><td class="t">' + esc(g.message || "") + "</td><td>" + esc(g.lang || "") + "</td></tr>";
+      }).join("");
+    }).catch(onErr);
+  }
+  $("gfReload").addEventListener("click", loadGifts);
 
   /* ---------- export ---------- */
   document.querySelectorAll("[data-export]").forEach(function (b) {

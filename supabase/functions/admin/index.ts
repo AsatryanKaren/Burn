@@ -133,6 +133,12 @@ Deno.serve(browserEndpoint(["POST"], cfg.cors, async (req) => {
       return jsonResponse({ csv: awaitingLaunchCsv(cfg.siteUrl, rows ?? []) });
     }
 
+    // The same applications as bloggers_csv, newest first, for the table in the admin page.
+    case "list_bloggers": {
+      const rows = await rpc<BloggerExportRow[]>("admin_export", { p_kind: "bloggers" });
+      return jsonResponse({ rows: (rows ?? []).slice().reverse() });
+    }
+
     case "bloggers_csv": {
       const rows = await rpc<BloggerExportRow[]>("admin_export", { p_kind: "bloggers" });
       return jsonResponse({ csv: bloggersCsv(rows ?? []) });
