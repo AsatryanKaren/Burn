@@ -636,7 +636,7 @@ select.input, select.input:focus { -webkit-appearance: none; appearance: none; p
 .rm-tap { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 86px); transform: translateX(-50%); z-index: 2; margin: 0; padding: 7px 14px; border-radius: 99px; background: rgba(10,15,30,.78); border: 1px solid rgba(255,196,107,.4); color: var(--paper); font-size: 13.5px; white-space: nowrap; transition: opacity .6s; pointer-events: none; animation: tapPulse 1.6s ease-in-out infinite; }
 .rm-tap.gone { opacity: 0; }
 /* With the record player in the top-left corner, the hint moves below it. */
-.rm.has-vinyl .rm-tap { top: calc(env(safe-area-inset-top, 0px) + 150px); }
+.rm.has-vinyl .rm-tap { top: calc(env(safe-area-inset-top, 0px) + 168px); }
 @keyframes tapPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,196,107,.3); } 50% { box-shadow: 0 0 0 8px rgba(255,196,107,0); } }
 .rm-mute { width: 42px; height: 42px; background: rgba(6,10,22,.6); font-size: 17px; }
 .rm-tpls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 var(--gutter) 10px; font-size: 13px; color: var(--muted); }
