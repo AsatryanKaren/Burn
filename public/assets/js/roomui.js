@@ -67,12 +67,74 @@
     ov.querySelectorAll("[data-wall]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-wall") === l.wall)); });
     ov.querySelectorAll("[data-floor]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-floor") === l.floor)); });
     $("rmGlow").checked = !!l.glow;
+    if (!audio.src || chosen !== (song(l.music) ? l.music : null)) { chosen = song(l.music) ? l.music : null; paintVinyl(); }
     $("rmCount").textContent = l.items.length + "/40";
   }
   function onSelect(type) {
     $("rmSel").hidden = !type;
     if (type) $("rmSelName").textContent = t("room.items." + type);
   }
+
+  /* ---------- music: a song for the home, from our own files ---------- */
+  // Holiday music by Kevin MacLeod (incompetech.com), CC BY 4.0: free for any site with a credit,
+  // which is on the Terms page (content/legal/terms.*.md, "Music").
+  // Files live in /assets/music/<id>.m4a and load only when a song plays. The server accepts only
+  // these ids (validation.ts ROOM_MUSIC).
+  var SONGS = [
+    ["jingle-bells", "Jingle Bells"], ["jingle-bells-upbeat", "Jingle Bells (upbeat)"], ["jingle-bells-calm", "Jingle Bells (calm)"],
+    ["we-wish-you", "We Wish You a Merry Christmas"], ["deck-the-halls", "Deck the Halls"], ["christmas-tree", "Oh, Christmas Tree"],
+    ["up-on-a-housetop", "Up on a Housetop"], ["sugar-plum", "Dance of the Sugar Plum Fairies"], ["silent-night", "Silent Night"],
+    ["midnight-clear", "It Came Upon a Midnight Clear"], ["adeste-waltz", "Adeste Fideles Waltz"], ["christmas-rap", "Christmas Rap"],
+    ["holiday-weasel", "Holiday Weasel"], ["nouvelle-noel", "Nouvelle Noel"], ["winter-chimes", "Winter Chimes"],
+    ["winter-reflections", "Winter Reflections"], ["frost-waltz", "Frost Waltz"], ["snow-queen", "The Snow Queen"]
+  ];
+  function song(id) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i][0] === id) return SONGS[i]; return null; }
+  var audio = new Audio(); audio.loop = true; audio.preload = "none"; audio.volume = 0.6;
+  var chosen = null; // the song shown on the record (the editor’s choice, or the home’s song)
+  // The record: in the editor it shows the choice (or "choose music") and opens the list;
+  // for visitors it shows the home's song (every home has one), and a tap pauses or resumes it.
+  function editing() { return !!(cur && cur.mode === "edit"); }
+  function paintVinyl() {
+    var s = song(chosen), on = !!s && !audio.paused;
+    $("rmVinyl").hidden = !(editing() || s);
+    ov.classList.toggle("has-vinyl", !$("rmVinyl").hidden);
+    $("rmVinyl").classList.toggle("is-on", on);
+    $("rmVinyl").classList.toggle("is-empty", !s);
+    $("rmVinylT").textContent = s ? "🎵 " + s[1] : "🎵 " + t("room.music_pick");
+    $("rmDisc").setAttribute("aria-label", editing() ? t("room.music") : t(on ? "room.music_pause" : "room.music_play"));
+  }
+  audio.addEventListener("play", paintVinyl); audio.addEventListener("pause", paintVinyl);
+  function playSong(id) {
+    stopSong(); chosen = song(id) ? id : null; paintVinyl(); if (!chosen) return;
+    audio.src = "/assets/music/" + chosen + ".m4a"; audio.muted = muted;
+    // A phone may refuse to start sound on its own: then a tap on the record starts it.
+    var p = audio.play(); if (p && p.catch) p.catch(function () { paintVinyl(); });
+  }
+  function stopSong() { audio.pause(); audio.removeAttribute("src"); try { audio.load(); } catch (e) {} chosen = null; closeSongs(); paintVinyl(); }
+  function muteSong(m) { audio.muted = m; }
+  function openSongs() {
+    var list = [["", t("room.music_none")]].concat(SONGS.map(function (s) { return [s[0], s[1]]; }));
+    $("rmSongs").innerHTML = list.map(function (s) {
+      var sel = (s[0] || null) === chosen;
+      return '<button type="button" role="option" aria-selected="' + sel + '" data-song="' + esc(s[0]) + '">' + (s[0] ? "♪ " : "") + esc(s[1]) + "</button>";
+    }).join("");
+    $("rmSongs").hidden = false; $("rmDisc").setAttribute("aria-expanded", "true");
+  }
+  function closeSongs() { $("rmSongs").hidden = true; $("rmDisc").setAttribute("aria-expanded", "false"); }
+  // The whole player is one button (record and song name); only the song list keeps its own clicks.
+  $("rmVinyl").addEventListener("click", function (e) {
+    if (e.target.closest("#rmSongs")) return;
+    if (editing()) { if ($("rmSongs").hidden) openSongs(); else closeSongs(); return; }
+    if (!chosen) return;
+    if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } else audio.pause();
+  });
+  $("rmSongs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-song]"); if (!b || !room) return;
+    var id = b.getAttribute("data-song");
+    room.setStyle("music", id); closeSongs();
+    if (id) playSong(id); else stopSong(); // a preview of the choice
+  });
+  document.addEventListener("click", function (e) { if (!$("rmSongs").hidden && !e.target.closest("#rmVinyl")) closeSongs(); });
 
   /* ---------- visiting: warmth, visits, next room ---------- */
   // Warmth comes from a home: remembered per sender home and room (o.warmCode is the visitor's own home key).
@@ -120,11 +182,12 @@
   function paintMute() { $("rmMute").textContent = muted ? "🔇" : "🔊"; $("rmMute").setAttribute("aria-pressed", String(muted)); }
   $("rmMute").addEventListener("click", function () {
     muted = !muted; A.store.set("roomMuted", muted ? "1" : "0");
-    if (room) room.mute(muted); paintMute();
+    if (room) room.mute(muted); muteSong(muted); paintMute();
   });
 
   function open(o) {
     var wasOpen = !ov.hidden;
+    stopSong();
     cur = o; if (!wasOpen) lastFocus = document.activeElement;
     var edit = o.mode === "edit";
     ov.hidden = false; ov.classList.toggle("is-edit", edit); ov.classList.toggle("is-view", !edit);
@@ -163,12 +226,16 @@
       if (!room) { close(); A.toast(t("lights.map_err")); return; }
       room.mute(muted);
       if (edit) { buildDock(); syncStyles(); }
+      // In the editor a song plays only when one is picked. Every home has music for its guests: the owner's song, or else one that belongs to this
+      // home (the same song every visit, different homes sound different).
+      if (!edit) playSong(o.layout && song(o.layout.music) ? o.layout.music : SONGS[Math.abs(o.cellId | 0) % SONGS.length][0]);
+      else { chosen = o.layout && song(o.layout.music) ? o.layout.music : null; paintVinyl(); }
       ov.style.setProperty("--dock-h", (edit ? $("rmDock").offsetHeight : 0) + "px");
       if (!wasOpen) (edit ? $("rmDone") : $("rmClose")).focus();
     }).catch(function () { close(); A.toast(t("burn.errors.NETWORK")); });
   }
   function close(save) {
-    var o = cur; cur = null;
+    var o = cur; cur = null; stopSong();
     if (save && o && o.onDone && room) {
       var img = null; try { img = room.snapshot(); } catch (e) {}
       o.onDone(room.getLayout(), img);

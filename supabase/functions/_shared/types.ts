@@ -29,6 +29,8 @@ export interface RoomLayout {
   floor: RoomFloor;
   glow: boolean;
   items: RoomItem[];
+  /** Optional song the room plays for visitors (validation.ts ROOM_MUSIC). */
+  music?: string;
 }
 
 export type ProviderName ="disabled" | "mock" | "ameria" | "idram";

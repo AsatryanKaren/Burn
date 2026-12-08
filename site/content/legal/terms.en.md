@@ -1,6 +1,6 @@
 # Terms of Service
 
-*Last updated: 4 December 2026*
+*Last updated: 8 December 2026*
 
 These terms apply to the {{brand.name}} website at {{domain}} and to every order placed on it. Please read them before you pay. By placing an order you confirm that you have read and accept these terms, the [Refund Policy](/en/refund/), the [Delivery and Payment](/en/delivery/) page and the [Privacy Policy](/en/privacy/).
 
@@ -152,3 +152,7 @@ These terms are governed by the laws of the Republic of Armenia. If something go
 ## 16. Contact
 
 {{company.legal_name}}, {{company.address}}. Email: {{company.email}}. Phone: {{company.phone}}. See also the [Contact](/en/contact/) page.
+
+## 17. Music
+
+The music in the homes is by Kevin MacLeod ([incompetech.com](https://incompetech.com)), used under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence.

@@ -953,12 +953,14 @@
       if (k === "wall" && WALLS[v]) layout.wall = v;
       if (k === "floor" && FLOORS.indexOf(v) >= 0) layout.floor = v;
       if (k === "glow") layout.glow = !!v;
+      if (k === "music") { if (v) layout.music = String(v); else delete layout.music; }
       applySurfaces(); changed();
     }
     function setLayout(l) {
       var src = valid(l) ? l : (opts.seed != null ? randomRoom(opts.seed) : DEFAULT);
       layout = { v: 1, wall: WALLS[src.wall] ? src.wall : "cream", floor: FLOORS.indexOf(src.floor) >= 0 ? src.floor : "oak", glow: src.glow !== false,
         items: src.items.filter(function (it) { return CATALOG[it[0]]; }).slice(0, 40).map(function (it) { return [it[0], it[1] | 0, it[2] | 0, (it[3] | 0) % 4]; }) };
+      if (typeof src.music === "string" && src.music) layout.music = src.music; // the song visitors hear (roomui.js SONGS)
       selected = -1; applySurfaces(); rebuild();
     }
     function getLayout() { return JSON.parse(JSON.stringify(layout)); }
@@ -1018,7 +1020,10 @@
     resize(); aim(); start();
 
     return {
-      useTemplate: function (name) { if (TEMPLATES[name]) { setLayout(JSON.parse(JSON.stringify(TEMPLATES[name]))); changed(); select(-1); } },
+      useTemplate: function (name) {
+        // A starting point changes the furniture, not the song.
+        if (TEMPLATES[name]) { var song = layout.music; setLayout(JSON.parse(JSON.stringify(TEMPLATES[name]))); if (song) layout.music = song; changed(); select(-1); }
+      },
       mute: Snd.mute, muted: Snd.muted,
       poke: function (type) { for (var i = 0; i < objs.length; i++) if (objs[i].userData.type === type) { interact(i); return true; } return false; },
       add: add, rotate: rotate, remove: remove, select: select, setStyle: setStyle, setLayout: setLayout, getLayout: getLayout,

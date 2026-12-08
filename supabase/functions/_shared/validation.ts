@@ -338,6 +338,18 @@ export const ROOM_ROTATION_MAX = 3;
 export const ROOM_MAX_BYTES = 4096;
 
 const ROOM_KEYS = ["floor", "glow", "items", "v", "wall"]; // sorted
+/**
+ * The songs a room can play (an optional "music" key). Only ids from this list:
+ * the page plays /assets/music/<id>.m4a (Kevin MacLeod, CC BY 4.0), so a room can
+ * never point at an arbitrary file. Keep in step with SONGS in site/assets/js/roomui.js.
+ */
+export const ROOM_MUSIC = [
+  "jingle-bells", "jingle-bells-upbeat", "jingle-bells-calm", "we-wish-you", "deck-the-halls",
+  "christmas-tree", "up-on-a-housetop", "sugar-plum", "silent-night", "midnight-clear",
+  "adeste-waltz", "christmas-rap", "holiday-weasel", "nouvelle-noel", "winter-chimes",
+  "winter-reflections", "frost-waltz", "snow-queen",
+] as const;
+export type RoomMusic = (typeof ROOM_MUSIC)[number];
 
 function roomInvalid(message: string): Result<RoomLayout> {
   return fail(ErrorCode.ROOM_INVALID, `Room layout is not valid: ${message}`);
@@ -365,18 +377,22 @@ function isIntIn(value: unknown, max: number): value is number {
 /**
  * Validates a room layout:
  *   { "v": 1, "wall": cream|sage|night|berry, "floor": oak|walnut|tile, "glow": boolean,
- *     "items": [[type, x, z, r], ...] }   (0..40 items, x/z 0..7, r 0..3)
- * All five keys are required, no other keys; item order is preserved.
- * Returns a fresh canonical copy (key order v, wall, floor, glow, items).
+ *     "items": [[type, x, z, r], ...], "music"?: one of ROOM_MUSIC }   (0..40 items, x/z 0..7, r 0..3)
+ * The first five keys are required; "music" is optional (absent or null = no song); no other keys.
+ * Item order is preserved. Returns a fresh canonical copy (key order v, wall, floor, glow, items, music).
  */
 export function validateRoom(value: unknown): Result<RoomLayout> {
   const size = jsonBytes(value);
   if (size === null || size > ROOM_MAX_BYTES) return roomInvalid(`must be at most ${ROOM_MAX_BYTES} bytes of JSON.`);
   if (!isPlainObject(value)) return roomInvalid("must be a JSON object.");
 
-  const keys = Object.keys(value).sort();
+  const keys = Object.keys(value).filter((k) => k !== "music").sort();
   if (keys.length !== ROOM_KEYS.length || keys.some((k, i) => k !== ROOM_KEYS[i])) {
-    return roomInvalid("keys must be exactly v, wall, floor, glow, items.");
+    return roomInvalid("keys must be exactly v, wall, floor, glow, items (and optionally music).");
+  }
+  const music = value.music;
+  if (music !== undefined && music !== null && (typeof music !== "string" || !(ROOM_MUSIC as readonly string[]).includes(music))) {
+    return roomInvalid("unknown music.");
   }
   if (value.v !== ROOM_VERSION) return roomInvalid("v must be 1.");
   if (typeof value.wall !== "string" || !(ROOM_WALLS as readonly string[]).includes(value.wall)) {
@@ -414,6 +430,7 @@ export function validateRoom(value: unknown): Result<RoomLayout> {
     glow: value.glow,
     items,
   };
+  if (typeof music === "string") room.music = music as RoomMusic;
   const outSize = jsonBytes(room);
   if (outSize === null || outSize > ROOM_MAX_BYTES) return roomInvalid(`must be at most ${ROOM_MAX_BYTES} bytes of JSON.`);
   return { ok: true, value: room };

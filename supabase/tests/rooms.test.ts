@@ -10,6 +10,7 @@ import {
   ROOM_WALLS,
   validateOrderInput,
   validateRoom,
+  ROOM_MUSIC,
 } from "../functions/_shared/validation.ts";
 
 const room = () => ({
@@ -286,4 +287,21 @@ test("update-room: other statuses and papers -> 409 ORDER_NOT_EDITABLE", () => {
 test("validateRoom: the game console, the wall poster and the computer desk are allowed items", () => {
   const r = validateRoom({ v: 1, wall: "cream", floor: "oak", glow: true, items: [["console", 3, 3, 0], ["poster", 0, 0, 0], ["poster", 0, 6, 1], ["desk", 5, 5, 2]] });
   assert.equal(r.ok, true);
+});
+
+test("music: optional, only songs from the list", () => {
+  const base = validateRoom(room());
+  assert.ok(base.ok && !("music" in base.value), "no music key when none was sent");
+  const withSong = validateRoom({ ...room(), music: "jingle-bells" });
+  assert.ok(withSong.ok);
+  if (withSong.ok) {
+    assert.equal(withSong.value.music, "jingle-bells");
+    assert.deepEqual(Object.keys(withSong.value), ["v", "wall", "floor", "glow", "items", "music"]);
+  }
+  const none = validateRoom({ ...room(), music: null });
+  assert.ok(none.ok && !("music" in none.value), "null means no song");
+  for (const music of ["", "JINGLE-BELLS", "happy-new-year", "/assets/music/x.m4a", 5, true, ["jingle-bells"], {}]) {
+    assert.equal(code(validateRoom({ ...room(), music })), "ROOM_INVALID", String(music));
+  }
+  assert.equal(ROOM_MUSIC.length, 18);
 });

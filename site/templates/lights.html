@@ -237,6 +237,12 @@
     <button type="button" class="btn btn-fire btn-sm" id="rmDone">{{ t('room.done') }}</button>
     <button type="button" class="icon-btn rm-x" id="rmClose" aria-label="{{ t('room.close') }}">×</button>
   </header>
+  <!-- The home's record player: spins while its song plays. In the editor a tap opens the song list. -->
+  <div class="rm-vinyl" id="rmVinyl" hidden>
+    <button type="button" class="rm-disc" id="rmDisc" aria-haspopup="listbox" aria-expanded="false"><span class="rm-disc-arm" aria-hidden="true"></span><span class="rm-disc-rec" aria-hidden="true"><span class="rm-disc-lbl"></span></span></button>
+    <div class="rm-vinyl-txt"><span class="rm-vinyl-t" id="rmVinylT"></span></div>
+    <div class="rm-songs" id="rmSongs" role="listbox" aria-label="{{ t('room.music') }}" hidden></div>
+  </div>
   <p class="rm-tap" id="rmTap">✦ {{ t('room.tap_hint') }}</p>
   <div class="rm-visit" id="rmVisit" hidden>
     <div class="rm-msg" id="rmMsg" hidden><p id="rmMsgText"></p><span id="rmMsgSig"></span></div>
