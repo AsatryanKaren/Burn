@@ -13,6 +13,10 @@
 <link rel="alternate" hreflang="x-default" href="{{ cfg.site_url }}{{ alternates[cfg.default_language] }}">
 <link rel="canonical" href="{{ cfg.site_url }}{{ alternates[lang] }}">
 <meta property="og:type" content="website">
+{% set og_loc = {'hy':'hy_AM','en':'en_US','ru':'ru_RU'} %}
+<meta property="og:locale" content="{{ og_loc[lang] }}">
+{% for l in alternates %}{% if l != lang %}<meta property="og:locale:alternate" content="{{ og_loc[l] }}">
+{% endif %}{% endfor %}
 <meta property="og:site_name" content="{{ brand }}">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
