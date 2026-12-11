@@ -2,7 +2,6 @@
 {% block title %}{{ t('meta.lights_title') }} · {{ brand }}{% endblock %}
 {% block description %}{{ t('lights.meta_desc') }}{% endblock %}
 {% block main %}
-{% set p0 = cfg.light_products[0].price %}
 <section class="ld-hero" aria-labelledby="ldTitle">
   <a class="ld-map" href="{{ url('map') }}" id="ltTeaser" data-map="{{ asset('data/map.js') }}" aria-label="{{ t('landing.cta') }}" tabindex="-1">
     <canvas aria-hidden="true"></canvas>
@@ -12,7 +11,7 @@
     <h1 id="ldTitle">{{ t('landing.h1') }}</h1>
     <p class="lead">{{ t('landing.lead') }}</p>
     <a class="ld-banner ld-banner-one" href="{{ url('map') }}">
-      <span class="ld-banner-t"><b>{{ t('landing.pick', price=price(p0)) }}</b></span>
+      <span class="ld-banner-t"><b>{{ t('landing.pick') }}</b></span>
       <span class="ld-banner-go" aria-hidden="true">→</span>
     </a>
     <div class="ld-progress" aria-live="polite">

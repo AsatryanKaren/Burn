@@ -432,7 +432,7 @@
     "cta_note": "Choose your place · {price}",
     "h1": "Your New Year home on the map of Armenia",
     "lead": "Pick one of 111,111 places, decorate your virtual home, visit others and write your New Year wish.",
-    "pick": "Choose my place · {price}",
+    "pick": "Choose my place",
     "gift_line": "{pct}% of your payment will go to New Year gifts for children.",
     "bar_used": "<b>{n}</b> places taken",
     "bar_left": "{n} left",
