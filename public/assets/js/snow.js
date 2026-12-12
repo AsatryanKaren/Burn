@@ -52,7 +52,7 @@
       sway: 6 + Math.random() * 14,              // px of side-to-side swing
       freq: 0.4 + Math.random() * 0.7,           // swings per second, roughly
       ph: Math.random() * 6.283,
-      a: 0.35 + d * 0.5
+      a: 0.5 + d * 0.45
     };
   }
 
@@ -64,9 +64,9 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sprites = [1.1, 1.6, 2.2, 3].map(sprite);
-    // About one flake per 22 000 px²: ~25 on a phone, ~60 at most on a large screen.
-    var want = Math.round(Math.min(W < 700 ? 28 : 60, Math.max(12, (W * H) / 22000)));
+    sprites = [1.3, 1.9, 2.6, 3.4].map(sprite);
+    // About one flake per 12 000 px²: ~27 on a phone, ~110 at most on a large screen.
+    var want = Math.round(Math.min(W < 700 ? 50 : 110, Math.max(20, (W * H) / 12000)));
     if (host) want = Math.round(want * 0.7); // lighter still over the map
     while (flakes.length < want) flakes.push(flake(true));
     flakes.length = want;
