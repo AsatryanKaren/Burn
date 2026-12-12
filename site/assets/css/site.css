@@ -873,3 +873,8 @@ body.is-app { touch-action: pan-x pan-y; }
 @media (min-width: 900px) { .live-why-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } }
 .live-stream { background: var(--bg); }
 .live-stream .stream-box p { color: var(--text); }
+
+/* Light falling snow (snow.js). Never takes clicks; sits above page backgrounds and under the header, menu, panels and pop-ups. */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.lt-stage > canvas.snow-in-map { position: absolute; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
