@@ -38,7 +38,8 @@
   function openTab(tab) {
     if (tab !== "map") { state.id = -1; if (view) { view.select(-1); view.setGhost(null); } }
     if (tab === "map") return deselect();
-    if (tab === "mine") renderMine();
+    // Like the "My home" button at the top (it reloads the map): the whole country comes back into view.
+    if (tab === "mine") { renderMine(); if (view) view.fit(false); }
     if (tab === "top") renderTop();
     if (tab === "fire") return renderFire();
     showView(tab);
@@ -53,7 +54,7 @@
     var ids = Object.keys(mine()).map(Number).filter(function (id) { return MC.isCell(m, id); });
     $("mineEmpty").hidden = ids.length > 0;
     $("mineCard").hidden = !ids.length;
-    $("mineKey").innerHTML = ""; closeOut();
+    $("mineKey").innerHTML = ""; closeOut(); closeText();
     if (!ids.length) return;
     $("mineName").textContent = placeTitle(myId());
     window.RoomKey.render($("mineKey"), mine()[myId()]);
@@ -66,6 +67,44 @@
     view.flyToCell(id, wide() ? 30 : PHONE_CELL); view.flare(id);
   });
   $("myWish").addEventListener("click", function () { openTab("fire"); });
+  // Change the message and name of my home (update-light-text); same limits and checks as when it was created.
+  function closeText() { $("myTextForm").hidden = true; $("myText").hidden = false; $("myTextErr").textContent = ""; }
+  function countText() { $("myMsgCount").textContent = $("myMsg").value.length + "/60"; }
+  $("myMsg").addEventListener("input", countText);
+  $("myText").addEventListener("click", function () {
+    var id = myId(); $("myTextErr").textContent = "";
+    $("myMsg").value = ""; $("mySig").value = ""; countText();
+    $("myText").hidden = true; $("myTextForm").hidden = false;
+    A.api.rpc("get_cell", { p_cell_id: id }).then(function (c) {
+      if (!c || $("myTextForm").hidden || myId() !== id) return;
+      if (!$("myMsg").value) $("myMsg").value = c.message || "";
+      if (!$("mySig").value) $("mySig").value = c.signature || "";
+      countText();
+    }).catch(function () {});
+    $("myMsg").focus();
+  });
+  $("myTextCancel").addEventListener("click", closeText);
+  $("myTextForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (state.textBusy) return;
+    var id = myId(), code = mine()[id], text = clean($("myMsg").value), sig = clean($("mySig").value);
+    if (!code) return;
+    if (!text) { $("myTextErr").textContent = errText("EMPTY"); return $("myMsg").focus(); }
+    if (!sig) { $("myTextErr").textContent = errText("SIGNATURE_REQUIRED"); return $("mySig").focus(); }
+    state.textBusy = true; $("myTextSave").disabled = true; $("myTextErr").textContent = "";
+    A.api.fn("update-light-text", { code: code, text: text, light_signature: sig }).then(function (r) {
+      state.textBusy = false; $("myTextSave").disabled = false;
+      // The map card and the room read the new text from here until the next get_cell.
+      if (state.visit && state.visit.id === id && state.visit.raw) {
+        state.visit.raw.message = r && r.shown ? text : null; state.visit.raw.signature = r && r.shown ? sig : null;
+      }
+      closeText(); A.toast(t(r && r.shown ? "app.my_text_saved" : "app.my_text_review"));
+      refresh();
+    }, function (err) {
+      state.textBusy = false; $("myTextSave").disabled = false;
+      var c = err && err.code; $("myTextErr").textContent = errText(c === "TEXT_REQUIRED" ? "EMPTY" : (c || "UNKNOWN"));
+    });
+  });
   $("myShare").addEventListener("click", function () { shareLight(myId()); });
   // Log out of a home: this device forgets it (the home stays on the map and its key still works anywhere).
   // The key is shown once more first, so it can be saved or sent before it is gone from here.
@@ -251,6 +290,8 @@
         // Gifts (0023): wrapped boxes from other homes; the owner opens them into the room.
         gifts: Array.isArray(c.gifts) ? c.gifts : [], ownCode: own ? mine()[id] : null,
         giftFrom: function (cell, sig) { var p = MC.isCell(m, cell) ? placeTitle(cell) : ""; return sig ? sig + (p ? " · " + p : "") : (p || t("room.gift_someone")); },
+        canVisitHome: function (cell) { return MC.isCell(m, cell) && cell !== id; },
+        onVisitHome: function (cell) { state.id = cell; if (view) view.select(cell); setUrl(cell); visit(cell); },
         onGiftOpened: function (layout) { saveRoom(id, layout); c.room = layout; if (state.visit && state.visit.id === id && state.visit.raw) state.visit.raw.room = layout; },
         nextLabel: own ? "✎ " + t("room.edit_mine") : null, onNext: own ? function () { editMine(id, c.room); } : nextRoom
       });
@@ -356,9 +397,17 @@
   /* ---------- plots I own (order code per plot, kept in this browser) ---------- */
   function mine() { return A.store.json("myLights", {}) || {}; }
   function setMine(id, code) { var x = mine(); x[id] = code; A.store.set("myLights", JSON.stringify(x)); }
+  // The editor starts from the room saved on the server (it has gifts opened on any device);
+  // this device's copy only when the server has none or can't be reached.
   function editMine(id, current) {
     var code = mine()[id]; if (!code) return;
-    window.RoomUI.open({ mode: "edit", cellId: id, layout: loadRoom(id) || current || null, title: placeTitle(id), onDone: function (layout, img) {
+    if (state.editLoading) return; state.editLoading = true;
+    A.api.rpc("get_cell", { p_cell_id: id }).then(function (c) {
+      state.editLoading = false; openEditor(id, code, (c && c.room) || loadRoom(id) || current || null);
+    }, function () { state.editLoading = false; openEditor(id, code, loadRoom(id) || current || null); });
+  }
+  function openEditor(id, code, start) {
+    window.RoomUI.open({ mode: "edit", cellId: id, layout: start, title: placeTitle(id), onDone: function (layout, img) {
       saveRoom(id, layout); if (img) roomImgs[id] = img;
       if (state.visit && state.visit.id === id && state.visit.raw) state.visit.raw.room = layout;
       A.api.fn("update-room", { code: code, room: layout }).then(function () { A.toast(t("room.saved")); }, function (err) {

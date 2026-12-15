@@ -15,6 +15,8 @@ export const LIMITS = {
   roomVisit: { limit: 300, windowSeconds: 3600 },
   // room-gift (0023): giving and opening gifts
   roomGift: { limit: 30, windowSeconds: 3600 },
+  // update-light-text: the owner changes the message and name of their home
+  lightText: { limit: 20, windowSeconds: 3600 },
   // burn-wish (0013): per IP hash, and per order code (key `burnWishCode:<code>`).
   burnWish: { limit: 20, windowSeconds: 3600 },
   burnWishCode: { limit: 10, windowSeconds: 3600 },

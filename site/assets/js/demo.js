@@ -58,6 +58,7 @@
       if (path === "/functions/v1/order-status") return json(order(o));
       if (path === "/functions/v1/start-payment") return json({ error: { code: "ALREADY_PAID" } }, 409);
       if (path === "/functions/v1/update-room") { o.room = body.room; save(s); return json({ ok: true }); }
+      if (path === "/functions/v1/update-light-text") { o.text = body.text; o.light_signature = body.light_signature; save(s); return json({ ok: true, shown: true }); }
       if (path === "/functions/v1/room-gift" && body.action === "give") {
         o.gave = o.gave || {}; var already = !!o.gave[body.cell_id];
         if (!already) { o.gave[body.cell_id] = Date.now(); save(s); }

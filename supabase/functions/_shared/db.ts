@@ -182,6 +182,26 @@ export async function updateOrderRoom(
 }
 
 /**
+ * The owner's new message and name (update-light-text), with their moderation.
+ * Conditional on a light in an editable status, like updateOrderRoom.
+ */
+export async function updateOrderLightText(
+  orderId: number,
+  fields: { text: string; light_signature: string; moderation: ModerationStatus; moderation_reason: string | null },
+  editableStatuses: readonly OrderStatus[],
+): Promise<boolean> {
+  const { data, error } = await db()
+    .from("orders")
+    .update(fields)
+    .eq("id", orderId)
+    .in("product", ["light", "light_big"])
+    .in("status", editableStatuses as OrderStatus[])
+    .select("id");
+  if (error) throw dbError("updateOrderLightText", error);
+  return Array.isArray(data) && data.length > 0;
+}
+
+/**
  * One warmth per IP hash for a lit plot's room (room_add_warmth, 0011).
  * Returns the raw RPC answer: { ok: true, warmth, already } or
  * { ok: false, error: "NOT_LIT" | "INVALID_ARGS" } (see _shared/warmth.ts).

@@ -293,6 +293,10 @@ Rules and errors (checked in this order):
 
 Frontend: call `visit` once when a room opens; show `warmth`/`visits` from `get_cell` and update them from the `room-warmth` answer. After `warm`, show the heart as sent whether `already` is `true` or `false` (the visitor may have warmed this room before). A visitor without a home of their own is not sent to the server: the room shows a note and a button to take a place.
 
+### POST update-light-text (the owner changes the message and name)
+
+Body `{ "code", "text", "light_signature" }` → `{ "ok": true, "shown": boolean }`. The order code is the capability, as in update-room; no migration. Same limits and checks as create-order (message 1–60, name 1–30; `TEXT_REQUIRED`, `TEXT_TOO_LONG`, `SIGNATURE_REQUIRED`, `SIGNATURE_TOO_LONG`, `TEXT_REJECTED`, `SIGNATURE_REJECTED`), then 404 `NOT_FOUND`, 409 `ORDER_NOT_EDITABLE` (checkRoomEditable), 429 `RATE_LIMITED` (`lightText`, 20 per IP hash per hour). The new texts get a fresh moderation (`initialModeration`), except that a home a person hid or rejected only goes back to `pending`, never straight to `approved`. `shown` is false while the new text waits for a person. Page: «Իմ տունը» → «Փոխել խոսքը» (lights.js).
+
 ### Room version 2: the wall wreath is an item (migration 0023)
 
 Until December 2026 the fir wreath on the left wall was part of every room and could not be removed. Now it is a normal wall item, `wreath` (one cell wide; its old place is the wall spot `[0, 2, 1]`), in the catalogue like the poster. A room with `"v": 2` has the wreath only if it is in `items`. A room with `"v": 1` (saved before) gets it added at its old place when the page opens it (if the spot is free and the room has fewer than 40 items), and is saved back as `"v": 2`, so a removed wreath stays removed. `validateRoom` accepts `v` 1 or 2 and keeps it; 0023 widens the `orders_room_shape` check to match.

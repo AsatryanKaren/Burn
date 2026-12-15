@@ -134,6 +134,23 @@
         </div>
         <button type="button" class="btn btn-fire btn-block" id="myEnter">{{ t('app.my_enter') }} →</button>
         <button type="button" class="btn btn-ghost btn-block" id="myShow">📍 {{ t('app.my_show') }}</button>
+        <button type="button" class="btn btn-ghost btn-block" id="myText">✎ {{ t('app.my_text') }}</button>
+        <form id="myTextForm" class="my-text" novalidate hidden>
+          <div class="field">
+            <label for="myMsg">{{ t('lights.message') }}</label>
+            <textarea class="input" id="myMsg" maxlength="60" rows="2" placeholder="{{ t('lights.message_ph') }}"></textarea>
+            <p class="hint"><span id="myMsgCount">0/60</span></p>
+          </div>
+          <div class="field">
+            <label for="mySig">{{ t('lights.signature') }}</label>
+            <input class="input" id="mySig" maxlength="30" autocomplete="off" placeholder="{{ t('lights.signature_ph') }}">
+          </div>
+          <p class="error" id="myTextErr" role="alert"></p>
+          <div class="my-out-acts">
+            <button type="button" class="btn btn-ghost btn-sm" id="myTextCancel">{{ t('app.my_text_cancel') }}</button>
+            <button type="submit" class="btn btn-fire btn-sm" id="myTextSave">{{ t('app.my_text_save') }}</button>
+          </div>
+        </form>
         <button type="button" class="btn btn-ghost btn-block" id="myWish">🔥 {{ t('app.my_wish') }}</button>
         <button type="button" class="btn btn-ghost btn-block" id="myShare">↗ {{ t('app.my_share') }}</button>
         <div id="mineKey"></div>
@@ -260,6 +277,7 @@
     <div class="rm-panel rm-gift-card" id="rmGiftCard" hidden>
       <p class="rm-panel-t" id="rmGiftCardT"></p>
       <p class="rm-gift-card-d" id="rmGiftCardD"></p>
+      <button type="button" class="rm-gift-home" id="rmGiftHome" hidden>🏠 {{ t('room.gift_home') }} →</button>
       <div class="rm-acts">
         <button type="button" class="btn btn-fire btn-sm" id="rmGiftOpen">🎁 {{ t('room.gift_open') }}</button>
         <button type="button" class="btn btn-ghost btn-sm" id="rmGiftCardX">{{ t('room.gift_later') }}</button>

@@ -147,7 +147,9 @@
     var done = hasWarmed(o);
     $("rmWarm").classList.toggle("is-on", done);
     $("rmWarmT").textContent = t(done ? "room.warmed" : "room.warm");
-    $("rmVisits").textContent = o.visits ? t("room.visits", { n: A.fmt(o.visits) }) : "";
+    // Under every room (the owner's too): how much warmth it has, and how many guests.
+    $("rmVisits").textContent = [o.warmth ? t("room.warmth_n", { n: A.fmt(o.warmth) }) : "", o.visits ? t("room.visits", { n: A.fmt(o.visits) }) : ""]
+      .filter(Boolean).join(" · ");
   }
   function hearts(btn) {
     if (A.reduceMotion) return;
@@ -229,10 +231,16 @@
     $("rmGiftCardT").textContent = from ? t("room.gift_from", { name: from }) : t("room.gift_wrapped");
     $("rmGiftCardD").textContent = o.own ? t("room.gift_open_d") : t("room.gift_owner_only");
     $("rmGiftOpen").hidden = !(o.own && o.ownCode);
+    // The giver's home is one tap away (lights.js decides whether that place can be visited).
+    $("rmGiftHome").hidden = !(o.onVisitHome && o.canVisitHome && o.canVisitHome(g[2]));
     $("rmGiftCardX").textContent = t(o.own ? "room.gift_later" : "room.gift_ok"); // a guest can't open it: just close
     showPanel("rmGiftCard");
   }
   $("rmGiftCardX").addEventListener("click", hidePanels);
+  $("rmGiftHome").addEventListener("click", function () {
+    var o = cur, g = o && giftOf(o, cardGift); if (!g || !o.onVisitHome) return;
+    hidePanels(); o.onVisitHome(g[2]);
+  });
   $("rmGiftOpen").addEventListener("click", function () {
     var o = cur, id = cardGift, g = o && giftOf(o, id); if (!g || !room || !o.ownCode) return;
     hidePanels();
