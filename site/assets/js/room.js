@@ -13,10 +13,17 @@
     rug: { w: 3, d: 2, flat: true }, lamp: { w: 1, d: 1 }, shelf: { w: 2, d: 1 }, plant: { w: 1, d: 1 },
     piano: { w: 2, d: 1 }, snowman: { w: 1, d: 1 }, cat: { w: 1, d: 1 }, dog: { w: 1, d: 1 },
     candles: { w: 1, d: 1 }, pomegranates: { w: 1, d: 1 }, radio: { w: 1, d: 1 }, clock: { w: 1, d: 1 },
-    console: { w: 1, d: 1 }, poster: { w: 2, d: 1, wall: true }, desk: { w: 2, d: 2 }
+    console: { w: 1, d: 1 }, poster: { w: 2, d: 1, wall: true }, desk: { w: 2, d: 2 }, wreath: { w: 1, d: 1, wall: true },
+    // gifts from other homes (room-gift): never in the catalogue, only from an opened gift
+    g_mandarins: { w: 1, d: 1, gift: true }, g_gata: { w: 1, d: 1, gift: true }, g_champagne: { w: 1, d: 1, gift: true },
+    g_globe: { w: 1, d: 1, gift: true }, g_santa: { w: 1, d: 1, gift: true }, g_snowmaiden: { w: 1, d: 1, gift: true },
+    g_sign2027: { w: 2, d: 1, wall: true, gift: true }, g_sparklers: { w: 1, d: 1, gift: true },
+    g_sled: { w: 1, d: 1, gift: true }, g_wreath: { w: 2, d: 1, wall: true, gift: true }
   };
+  // What a guest can leave as a gift. Keep in step with ROOM_GIFT_ITEMS (validation.ts) and 0023.
+  var GIFT_ORDER = ["g_mandarins", "g_gata", "g_champagne", "g_globe", "g_santa", "g_snowmaiden", "g_sign2027", "g_sparklers", "g_sled", "g_wreath"];
   var ORDER = ["tree", "fireplace", "sofa", "armchair", "table", "tv", "gifts", "rug", "lamp", "shelf", "piano", "plant",
-    "tree_small", "candles", "pomegranates", "radio", "clock", "snowman", "cat", "dog", "console", "poster", "desk"];
+    "tree_small", "candles", "pomegranates", "radio", "clock", "snowman", "cat", "dog", "console", "poster", "wreath", "desk"];
   var WALLS = { cream: ["#d9c7a6", "#cdb894"], sage: ["#8aa38c", "#7d957f"], night: ["#2b375a", "#232d48"], berry: ["#7e3340", "#6f2c36"] };
   var FLOORS = ["oak", "walnut", "tile"];
   var DEFAULT = { v: 1, wall: "cream", floor: "oak", glow: true, items: [
@@ -26,7 +33,7 @@
 
   /* ---------- templates (starting points) and seeded random rooms ---------- */
   var TEMPLATES = {
-    empty: { v: 1, wall: "cream", floor: "oak", glow: true, items: [] },
+    empty: { v: 2, wall: "cream", floor: "oak", glow: true, items: [] }, // v 2: really empty, no wreath
     cozy: DEFAULT,
     party: { v: 1, wall: "berry", floor: "tile", glow: true, items: [
       ["rug", 2, 3, 0], ["tv", 3, 0, 0], ["sofa", 3, 5, 2], ["armchair", 1, 3, 1], ["armchair", 6, 3, 3], ["table", 3, 3, 0],
@@ -39,7 +46,9 @@
   };
   // Where a poster can hang: [x, z, r]. Back wall (r 0) left of the window; left wall (r 1)
   // before the wreath, between the wreath and the 2027 picture, and after the picture.
-  var WALL_SPOTS = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 0, 1], [0, 3, 1], [0, 6, 1]];
+  // [0, 2, 1] is the wreath's own spot (one cell wide), where it hung when it was part of the wall.
+  var WALL_SPOTS = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 0, 1], [0, 2, 1], [0, 3, 1], [0, 6, 1]];
+  var WREATH_SPOT = ["wreath", 0, 2, 1];
   function onFreeWall(it) { return WALL_SPOTS.some(function (w) { return it[1] === w[0] && it[2] === w[1] && it[3] === w[2]; }); }
   // centre of a spot's footprint on the floor, to find the spot nearest to the pointer
   function spotCentre(w) { return w[2] === 0 ? [w[0] + 1, 0.5] : [0.5, w[1] + 1]; }
@@ -285,6 +294,30 @@
       g.strokeStyle = "#ff5ec8"; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10);
     });
   }
+  function neonTex() {
+    return canvasTex(512, 210, function (g, W, H) {
+      g.fillStyle = "#120a24"; g.fillRect(0, 0, W, H);
+      g.font = "bold 150px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.shadowColor = "#ff5fd2"; g.shadowBlur = 28; g.strokeStyle = "#ff8fe3"; g.lineWidth = 10; g.strokeText("2027", W / 2, H / 2 + 8);
+      g.shadowBlur = 12; g.fillStyle = "#ffe6fa"; g.fillText("2027", W / 2, H / 2 + 8);
+      g.shadowColor = "#ffd27a"; g.shadowBlur = 16; g.fillStyle = "#ffd27a";
+      [[40, 40], [470, 40], [40, 172], [470, 172]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 7, 0, 7); g.fill(); });
+    });
+  }
+  function gataTex() {
+    return canvasTex(256, 256, function (g, W, H) {
+      var gr = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2); gr.addColorStop(0, "#e3a85a"); gr.addColorStop(1, "#a8652a");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.strokeStyle = "rgba(90,45,15,.55)"; g.lineWidth = 5;
+      g.beginPath(); g.arc(W / 2, H / 2, 40, 0, 7); g.stroke(); g.beginPath(); g.arc(W / 2, H / 2, 90, 0, 7); g.stroke();
+      for (var i = 0; i < 8; i++) { var a = i / 8 * 6.28; g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * 40, H / 2 + Math.sin(a) * 40); g.lineTo(W / 2 + Math.cos(a) * 90, H / 2 + Math.sin(a) * 90); g.stroke();
+        g.beginPath(); g.arc(W / 2 + Math.cos(a + 0.39) * 65, H / 2 + Math.sin(a + 0.39) * 65, 8, 0, 7); g.stroke(); }
+    });
+  }
+  function giftTextures() {
+    M.neonTex = M.neonTex || neonTex();
+    if (!M.gataTop) M.gataTop = new THREE.MeshStandardMaterial({ map: gataTex(), roughness: 0.75 });
+  }
   function glowSpriteTex() {
     return canvasTex(64, 64, function (g) {
       var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -309,7 +342,32 @@
     M.fire = glowMat("#ff7a2a"); M.fire2 = glowMat("#ffc45a"); M.flame = glowMat("#ffd27a");
     M.orange = mat("#e58a3a"); M.brown = mat("#7a5233"); M.pot = mat("#b2643f"); M.leaf = mat("#3f8a4f", { flatShading: true });
     M.shade = new THREE.MeshBasicMaterial({ color: "#ffd59a", side: THREE.DoubleSide, toneMapped: false });
+    // gifts
+    M.mandarin = mat("#ff7300", { roughness: 0.5, emissive: "#ff5a00", emissiveIntensity: 0.18 }); M.santaRed = mat("#b8101c", { roughness: 0.75 }); M.skin = mat("#f1c9a5"); M.hair = mat("#d9b26a");
+    M.iceBlue = mat("#8fc4ec", { roughness: 0.6 }); M.bottle = mat("#1f4a2c", { roughness: 0.2, metalness: 0.3 });
+    M.glass = mat("#e8f2ff", { transparent: true, opacity: 0.35, roughness: 0.05 }); M.bubbly = mat("#f3d98a", { transparent: true, opacity: 0.8, roughness: 0.1 });
+    M.glassBall = new THREE.MeshStandardMaterial({ color: "#d8ecff", transparent: true, opacity: 0.28, roughness: 0.02, metalness: 0.2, emissive: "#9cc8ff", emissiveIntensity: 0.12, depthWrite: false });
+    M.gataSide = mat("#c98a3e", { roughness: 0.7 });
     return M;
+  }
+  // a small round side table; gifts that sit on a table stand on it (top at h)
+  function sideTable(h) {
+    var g = new THREE.Group();
+    g.add(cyl(0.2, 0.24, 0.04, M.woodDark)); g.add(cyl(0.04, 0.04, h - 0.05, M.woodDark, 0, 0.04));
+    g.add(cyl(0.36, 0.36, 0.04, M.wood, 0, h - 0.04));
+    return g;
+  }
+  // a wrapped gift box left by a guest (not a layout item): body, ribbons, bow and a lid that flies off
+  var WRAPS = [["#c8243c", "#f3d27a"], ["#2d5fb8", "#f4f1ea"], ["#2a7349", "#e9c77b"], ["#7b3fa0", "#ffd27a"], ["#e9c77b", "#c8243c"]];
+  function wrapped(k) {
+    var c = WRAPS[Math.abs(k | 0) % WRAPS.length], body = mat(c[0], { roughness: 0.5 }), rib = mat(c[1], { metalness: 0.4, roughness: 0.35 });
+    var g = new THREE.Group();
+    g.add(box(0.56, 0.48, 0.56, body)); g.add(box(0.58, 0.49, 0.08, rib)); g.add(box(0.08, 0.49, 0.58, rib));
+    var lid = new THREE.Group(); lid.position.y = 0.48; lid.userData.lid = true; g.add(lid);
+    lid.add(box(0.62, 0.1, 0.62, body)); lid.add(box(0.64, 0.105, 0.09, rib)); lid.add(box(0.09, 0.105, 0.64, rib));
+    [-1, 1].forEach(function (sd) { var l = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 8, 16), rib); l.position.set(sd * 0.09, 0.18, 0); l.rotation.y = sd * 0.5; l.scale.y = 0.8; lid.add(l); });
+    lid.add(sph(0.05, rib, 0, 0.13, 0, 10));
+    return g;
   }
   function tree(scale) {
     var g = new THREE.Group(), s = scale || 1;
@@ -516,6 +574,149 @@
       g.add(box(0.4, 0.06, 0.02, M.cream, 0, 0.52, 0.14));
       return g;
     },
+    // the fir wreath that used to be part of the left wall; hangs on the wall behind its footprint
+    wreath: function () {
+      var g = new THREE.Group();
+      var w = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.11, 10, 28), M.green); w.position.set(0, 2.85, -0.44); w.castShadow = true; g.add(w);
+      g.add(box(0.3, 0.16, 0.06, M.red, 0, 2.38, -0.38));
+      for (var i = 0; i < 8; i++) { var a = i / 8 * 6.28; g.add(sph(0.045, M.red2, Math.cos(a) * 0.38, 2.85 + Math.sin(a) * 0.38, -0.38, 8)); }
+      return g;
+    },
+    /* ---- gifts (room-gift) ---- */
+    g_mandarins: function () {
+      var g = sideTable(0.55);
+      g.add(cyl(0.3, 0.18, 0.1, M.cream, 0, 0.6));
+      var r = rnd(11);
+      [[0, 0.78, 0], [-0.13, 0.74, 0.07], [0.13, 0.74, -0.05], [0.04, 0.74, 0.15], [-0.07, 0.74, -0.14], [0.15, 0.74, 0.1], [-0.16, 0.73, -0.04]].forEach(function (p) {
+        var m = sph(0.085, M.mandarin, p[0], p[1], p[2], 12); m.scale.y = 0.85; g.add(m);
+        if (r() < 0.6) { var lf = sph(0.04, M.leaf, p[0] + 0.03, p[1] + 0.07, p[2], 5); lf.scale.set(1.6, 0.4, 0.8); g.add(lf); }
+      });
+      return g;
+    },
+    g_gata: function () {
+      var g = sideTable(0.55);
+      g.add(cyl(0.3, 0.3, 0.02, M.white, 0, 0.6));
+      var top = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.07, 28), [M.gataSide, M.gataTop, M.gataSide]);
+      top.position.y = 0.66; top.castShadow = true; g.add(top);
+      return g;
+    },
+    g_champagne: function () {
+      var g = sideTable(0.55);
+      g.add(cyl(0.12, 0.09, 0.26, M.metal, -0.08, 0.6));
+      var b = new THREE.Group(); b.position.set(-0.08, 0.66, 0); b.rotation.z = 0.18;
+      b.add(cyl(0.06, 0.06, 0.32, M.bottle)); b.add(cyl(0.025, 0.06, 0.08, M.bottle, 0, 0.32)); b.add(cyl(0.028, 0.028, 0.08, M.gold, 0, 0.4));
+      g.add(b);
+      [[0.14, 0.1], [0.18, -0.1]].forEach(function (p) {
+        g.add(cyl(0.05, 0.05, 0.01, M.glass, p[0], 0.6, p[1])); g.add(cyl(0.008, 0.008, 0.12, M.glass, p[0], 0.6, p[1]));
+        // cone() centres the cone; turned over it is a glass bowl, point down
+        var bowl = cone(0.045, 0.12, M.glass, p[0], 0.72, p[1], 12); bowl.rotation.x = Math.PI; g.add(bowl);
+        var wine = cone(0.035, 0.08, M.bubbly, p[0], 0.74, p[1], 12); wine.rotation.x = Math.PI; g.add(wine);
+      });
+      return g;
+    },
+    // a snow globe with Ararat inside: Sis (the small peak) on the left, Masis on the right
+    g_globe: function () {
+      var g = new THREE.Group();
+      g.add(cyl(0.3, 0.34, 0.3, M.woodDark)); g.add(cyl(0.32, 0.3, 0.1, M.gold, 0, 0.3));
+      var inner = new THREE.Group(); inner.position.y = 0.4; inner.scale.setScalar(1.6); g.add(inner);
+      inner.add(cyl(0.2, 0.2, 0.03, M.white));
+      inner.add(cone(0.08, 0.13, M.stone, -0.07, 0.03, -0.02, 8)); inner.add(cone(0.035, 0.05, M.white, -0.07, 0.11, -0.02, 8));
+      inner.add(cone(0.12, 0.2, M.stone, 0.06, 0.03, -0.04, 8)); inner.add(cone(0.055, 0.08, M.white, 0.06, 0.15, -0.04, 8));
+      var n = 50, pos = new Float32Array(n * 3), r = rnd(5);
+      for (var i = 0; i < n; i++) { var a = r() * 6.28, d = r() * 0.17; pos[i * 3] = Math.cos(a) * d; pos[i * 3 + 1] = 0.04 + r() * 0.3; pos[i * 3 + 2] = Math.sin(a) * d; }
+      var pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var snow = new THREE.Points(pg, new THREE.PointsMaterial({ color: "#ffffff", size: 0.04 })); snow.userData.snow = true; inner.add(snow);
+      var glass = sph(0.24, M.glassBall, 0, 0.17, 0, 28); glass.castShadow = false; inner.add(glass);
+      var shine = sph(0.04, glowMat("#ffffff"), -0.1, 0.3, 0.14, 8); shine.scale.set(1, 1.6, 0.4); inner.add(shine);
+      return g;
+    },
+    // Ձմեռ պապ: long red coat, white beard, round fur hat and a staff with a star
+    g_santa: function () {
+      var g = new THREE.Group();
+      g.add(cyl(0.16, 0.36, 1.0, M.santaRed)); g.add(cyl(0.37, 0.37, 0.08, M.white));
+      var trim = box(0.06, 0.95, 0.02, M.white, 0, 0.05, 0.27); trim.rotation.x = -0.19; g.add(trim);
+      g.add(sph(0.14, M.skin, 0, 1.13)); var beard = cone(0.13, 0.3, M.white, 0, 0.78, 0.07, 12); beard.rotation.x = Math.PI; beard.position.y = 1.08; g.add(beard);
+      g.add(sph(0.06, M.white, 0, 1.1, 0.12, 8));
+      g.add(cyl(0.15, 0.15, 0.06, M.white, 0, 1.2)); var hat = sph(0.13, M.santaRed, 0, 1.27, 0, 14); hat.scale.y = 0.7; g.add(hat);
+      [-0.045, 0.045].forEach(function (x) { g.add(sph(0.016, M.black, x, 1.16, 0.13, 6)); });
+      g.add(cyl(0.018, 0.018, 1.4, M.metal, 0.38, 0)); var st = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), M.star); st.position.set(0.38, 1.46, 0); st.userData.spin = true; g.add(st);
+      [-1, 1].forEach(function (sd) { var arm = cyl(0.06, 0.07, 0.42, M.santaRed, sd * 0.2, 0.55); arm.rotation.z = sd * 0.5; arm.position.y = 0.78; g.add(arm); g.add(sph(0.05, M.white, sd * 0.31, 0.6, 0, 8)); });
+      return g;
+    },
+    // Ձյունանուշ: light blue coat with white trim, a crown and a long braid
+    g_snowmaiden: function () {
+      var g = new THREE.Group();
+      g.add(cyl(0.13, 0.3, 0.92, M.iceBlue)); g.add(cyl(0.31, 0.31, 0.06, M.white));
+      var trim = box(0.05, 0.88, 0.02, M.white, 0, 0.04, 0.22); trim.rotation.x = -0.17; g.add(trim);
+      g.add(sph(0.13, M.skin, 0, 1.04));
+      [-0.04, 0.04].forEach(function (x) { g.add(sph(0.014, M.black, x, 1.06, 0.12, 6)); });
+      var hair = sph(0.135, M.hair, 0, 1.07, -0.02, 14); hair.scale.set(1, 1, 0.95); g.add(hair);
+      var crown = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.12, 16, 1, true, -1.3, 2.6), M.iceBlue); crown.material.side = THREE.DoubleSide; crown.position.y = 1.18; g.add(crown);
+      g.add(sph(0.025, M.star, 0, 1.22, 0.14, 8));
+      var braid = cyl(0.035, 0.045, 0.55, M.hair, 0, 0.5, -0.17); braid.rotation.x = 0.15; g.add(braid);
+      [-1, 1].forEach(function (sd) { var arm = cyl(0.05, 0.06, 0.38, M.iceBlue, sd * 0.17, 0.5); arm.rotation.z = sd * 0.45; arm.position.y = 0.7; g.add(arm); });
+      return g;
+    },
+    // a glowing neon "2027" on the wall behind its footprint
+    g_sign2027: function () {
+      var g = new THREE.Group();
+      g.add(box(1.5, 0.66, 0.04, M.black, 0, 2.05, -0.48));
+      var art = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.58), new THREE.MeshBasicMaterial({ map: M.neonTex, toneMapped: false, transparent: true }));
+      art.position.set(0, 2.38, -0.455); art.userData.neon = true; g.add(art);
+      g.userData.lamp = [0, 2.3, -0.2]; g.userData.lampColor = "#ff7ad9"; g.userData.lampPower = 0.6;
+      return g;
+    },
+    g_sparklers: function () {
+      var g = new THREE.Group();
+      g.add(cyl(0.12, 0.16, 0.5, M.blue)); g.add(cyl(0.14, 0.12, 0.06, M.gold, 0, 0.5));
+      var tips = [];
+      [[-0.07, 0.3], [0, 0], [0.07, -0.3]].forEach(function (s) {
+        var st = cyl(0.007, 0.007, 0.55, M.metal, 0, 0.45); st.rotation.z = s[1]; st.position.x = s[0] - Math.sin(s[1]) * 0.27; g.add(st);
+        tips.push([s[0] - Math.sin(s[1]) * 0.55, 0.45 + Math.cos(s[1]) * 0.55, 0]);
+      });
+      var n = 90, pos = new Float32Array(n * 3), rs = rnd(4);
+      for (var q = 0; q < n; q++) { var tq = tips[q % tips.length], rq = rs() * 0.12, aq = rs() * 6.28, bq = rs() * 3.14; pos[q * 3] = tq[0] + Math.cos(aq) * Math.sin(bq) * rq; pos[q * 3 + 1] = tq[1] + Math.cos(bq) * rq; pos[q * 3 + 2] = tq[2] + Math.sin(aq) * Math.sin(bq) * rq; }
+      var pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var sp = new THREE.Points(pg, new THREE.PointsMaterial({ color: "#ffe08a", size: 0.055, toneMapped: false })); sp.userData.sparks = tips; g.add(sp);
+      tips.forEach(function (p) { g.add(sph(0.022, M.flame, p[0], p[1], p[2], 6)); });
+      g.userData.lamp = [0, 1.0, 0]; g.userData.lampColor = "#ffd27a"; g.userData.lampPower = 0.7;
+      return g;
+    },
+    // Ձմեռ պապի սահնակ: a red sled on gold runners, loaded with wrapped gifts
+    g_sled: function () {
+      var g = new THREE.Group();
+      [-0.24, 0.24].forEach(function (x) {
+        g.add(box(0.05, 0.04, 0.8, M.gold, x, 0, 0.02));
+        var curl = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.022, 6, 14, Math.PI), M.gold);
+        curl.rotation.y = Math.PI / 2; curl.position.set(x, 0.1, 0.42); curl.rotation.z = Math.PI / 2; g.add(curl);
+        [-0.25, 0.2].forEach(function (z) { g.add(box(0.04, 0.16, 0.04, M.gold, x, 0.04, z)); });
+      });
+      g.add(box(0.6, 0.06, 0.72, M.santaRed, 0, 0.2, 0));
+      g.add(box(0.6, 0.32, 0.06, M.santaRed, 0, 0.2, -0.36)); g.add(box(0.62, 0.04, 0.08, M.gold, 0, 0.52, -0.36));
+      [-0.3, 0.3].forEach(function (x) { g.add(box(0.04, 0.14, 0.72, M.santaRed, x, 0.26, 0)); });
+      var wraps = [[M.blue, M.white, -0.13, 0.05, 0.24], [mat("#2a7349"), M.gold, 0.13, -0.08, 0.2], [M.gold, M.red2, 0.02, -0.02, 0.16]];
+      wraps.forEach(function (w, i) {
+        var y = 0.26 + (i === 2 ? 0.2 : 0), sz = w[4];
+        g.add(box(sz, sz * 0.9, sz, w[0], w[2], y, w[3])); g.add(box(sz + 0.01, sz * 0.9 + 0.01, 0.03, w[1], w[2], y, w[3])); g.add(box(0.03, sz * 0.9 + 0.01, sz + 0.01, w[1], w[2], y, w[3]));
+      });
+      g.add(sph(0.035, M.gold, -0.27, 0.44, 0.33, 8)); g.add(sph(0.035, M.gold, 0.27, 0.44, 0.33, 8));
+      g.scale.setScalar(1.35);
+      var outer = new THREE.Group(); outer.add(g); return outer; // the add-pop animation scales the outer group
+    },
+    g_wreath: function () {
+      var g = new THREE.Group(), r = rnd(9);
+      var w = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 10, 30), M.green); w.position.set(0, 2.35, -0.42); w.castShadow = true; g.add(w);
+      for (var i = 0; i < 20; i++) {
+        var a = i / 20 * 6.28, rr = 0.42 + (r() - 0.5) * 0.12;
+        var m = sph(0.07, i % 2 ? M.green2 : M.leaf, Math.cos(a) * rr, 2.35 + Math.sin(a) * rr, -0.35, 6); m.scale.z = 0.6; g.add(m);
+        if (i % 3 === 0) g.add(sph(0.04, M.red2, Math.cos(a + 0.15) * (0.42 + 0.1), 2.35 + Math.sin(a + 0.15) * (0.42 + 0.1), -0.3, 8));
+        if (i % 2 === 0) { var bl = sph(0.025, M.flame, Math.cos(a + 0.3) * 0.36, 2.35 + Math.sin(a + 0.3) * 0.36, -0.28, 6); bl.userData.flicker = true; g.add(bl); }
+      }
+      [-1, 1].forEach(function (sd) { var l = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.035, 6, 14), M.red); l.position.set(sd * 0.1, 1.94, -0.28); l.scale.x = 1.4; g.add(l); });
+      g.add(sph(0.05, M.red, 0, 1.94, -0.27, 8));
+      [-1, 1].forEach(function (sd) { var t = box(0.06, 0.3, 0.02, M.red, sd * 0.07, 1.62, -0.29); t.rotation.z = sd * 0.25; g.add(t); });
+      return g;
+    },
     clock: function () {
       var g = new THREE.Group();
       g.add(box(0.6, 2.1, 0.38, M.woodDark, 0, 0, -0.1));
@@ -533,7 +734,7 @@
   function thumbnails(size) {
     if (thumbCache) return thumbCache;
     mats();
-    M.screen = M.screen || screenTex(); M.view = M.view || viewTex(); M.rugTex = M.rugTex || rugTex(); M.posterTex = M.posterTex || posterTex();
+    M.screen = M.screen || screenTex(); M.view = M.view || viewTex(); M.rugTex = M.rugTex || rugTex(); M.posterTex = M.posterTex || posterTex(); giftTextures();
     var c = document.createElement("canvas"), px = (size || 88) * Math.min(window.devicePixelRatio || 1, 2);
     c.width = c.height = px;
     var r;
@@ -544,7 +745,7 @@
     var d = new THREE.DirectionalLight("#ffe2bd", 1.0); d.position.set(3, 5, 4); sc.add(d);
     var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
     thumbCache = {};
-    ORDER.forEach(function (type) {
+    ORDER.concat(GIFT_ORDER).forEach(function (type) {
       var o = BUILD[type](); sc.add(o);
       var bb = new THREE.Box3().setFromObject(o), ctr = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
       var rad = Math.max(sz.x, sz.y, sz.z) * 0.62 + 0.05;
@@ -579,6 +780,7 @@
     M.view = M.view || viewTex();
     M.rugTex = M.rugTex || rugTex();
     M.posterTex = M.posterTex || posterTex();
+    giftTextures();
     var glowTex = glowSpriteTex();
 
     // light: cool moonlight from the window side, warm fill, hemisphere
@@ -611,10 +813,6 @@
       var b = new THREE.Mesh(new THREE.BoxGeometry(f[2], f[3], 0.08), trimMat); b.position.set(f[0], f[1], 0.04); win.add(b);
     });
     win.add(box(2.0, 0.08, 0.25, trimMat, 0, -0.1, 0.1));
-    // wreath on the left wall
-    var wreath = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.11, 10, 28), M.green); wreath.position.set(0.06, 2.85, 2.2); wreath.rotation.y = Math.PI / 2; shell.add(wreath);
-    var bow = box(0.06, 0.16, 0.3, M.red, 0.12, 2.38, 2.2); shell.add(bow);
-    for (var wb = 0; wb < 8; wb++) { var a = wb / 8 * 6.28; shell.add(sph(0.045, M.red2, 0.12, 2.85 + Math.sin(a) * 0.38, 2.2 + Math.cos(a) * 0.38, 8)); }
     // a framed picture: the year
     var pic = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), new THREE.MeshStandardMaterial({ map: canvasTex(256, 180, function (g, W, H) {
       var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#14204a"); gr.addColorStop(1, "#4a2a3a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -648,6 +846,9 @@
     markerEdge.rotation.x = -Math.PI / 2; markerEdge.position.y = 0.025; markerEdge.visible = false; scene.add(markerEdge);
 
     var itemsRoot = new THREE.Group(); scene.add(itemsRoot);
+    // wrapped gifts guests left (not part of the layout): [{ id, o, x, z }]
+    var boxesRoot = new THREE.Group(); scene.add(boxesRoot);
+    var boxes = [];
     var layout = { v: 1, wall: "cream", floor: "oak", glow: true, items: [] };
     var objs = []; // parallel to layout.items
     var flatN = 0; // rugs stacked so far (see rebuild)
@@ -767,6 +968,11 @@
       for (var i = 0; i < hits.length; i++) { var o = hits[i].object; while (o.parent && o.parent !== itemsRoot) o = o.parent; var idx = objs.indexOf(o); if (idx >= 0) return idx; }
       return -1;
     }
+    function pickBox() {
+      var hits = ray.intersectObjects(boxesRoot.children, true);
+      for (var i = 0; i < hits.length; i++) { var o = hits[i].object; while (o.parent && o.parent !== boxesRoot) o = o.parent; for (var j = 0; j < boxes.length; j++) if (boxes[j].o === o && !o.userData.opening) return boxes[j].id; }
+      return null;
+    }
     // things standing on item i (a desk), with where they were: [[index, x, z], ...]
     function riders(i) {
       if (!SURFACES[layout.items[i][0]]) return [];
@@ -808,7 +1014,8 @@
       canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
       if (ptrs.size === 2) { var a = Array.from(ptrs.values()); pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); down = null; dragging = false; return; }
       setNdc(e);
-      down = { x: e.clientX, y: e.clientY, az: orbit.az, pol: orbit.pol, moved: 0, item: pickItem() };
+      var bx = boxes.length ? pickBox() : null;
+      down = { x: e.clientX, y: e.clientY, az: orbit.az, pol: orbit.pol, moved: 0, box: bx, item: bx != null ? -1 : pickItem() };
       if (down.item >= 0 && opts.editable) { select(down.item); var fc = floorCell(), it = layout.items[down.item]; dragFrom = { it: it.slice(), off: fc ? [fc[0] - it[1], fc[1] - it[2]] : [0.5, 0.5], riders: riders(down.item) }; }
       orbit.autoT = performance.now() + 6000;
     });
@@ -860,7 +1067,8 @@
           dragFrom.riders.forEach(function (r) { var ri = layout.items[r[0]]; ri[1] = r[1]; ri[2] = r[2]; place(objs[r[0]], ri); });
         }
         updateLights(); changed();
-      } else if (down.moved <= 4 && down.item >= 0) interact(down.item);
+      } else if (down.moved <= 4 && down.box != null) { tapBox(down.box); }
+      else if (down.moved <= 4 && down.item >= 0) interact(down.item);
       else if (down.moved <= 4 && opts.editable && down.item < 0) select(-1);
       dragging = false; down = null; updateMarker();
     }
@@ -903,6 +1111,16 @@
         case "snowman": o.userData.act.kind = "jump"; Snd.tone(523, 0.15, "sine", 0.08); Snd.tone(784, 0.2, "sine", 0.08, 0.12); break;
         case "gifts": confetti(o, ["#ffd27a", "#ff6b57", "#7cc2ff", "#74e6a0", "#c7a0ff", "#fff4e2"], 90); Snd.tone(300, 0.14, "sine", 0.12, 0, 900); Snd.noise(0.08, 0.3, 3200); break;
         case "pomegranates": confetti(o, ["#b21f2e", "#e0384a", "#ff6b78"], 60); Snd.tone(420, 0.12, "sine", 0.1, 0, 820); break;
+        case "g_globe": o.userData.shakeUntil = now + 2600; [1568, 1319, 1175, 1568, 1976].forEach(function (f, k) { Snd.tone(f, 0.5, "sine", 0.05, k * 0.12); }); break;
+        case "g_sparklers": o.userData.sparkUntil = now + 2000; for (var s2 = 0; s2 < 14; s2++) Snd.noise(0.02, 0.2, 5000 + Math.random() * 2000, s2 * 0.08); break;
+        case "g_champagne": confetti(o, ["#fff4c2", "#ffe08a", "#ffffff"], 70); Snd.noise(0.06, 0.6, 900); Snd.tone(1200, 0.25, "sine", 0.06, 0.05, 500); break;
+        case "g_santa": o.userData.act.kind = "jump"; [196, 196, 196].forEach(function (f, k) { Snd.tone(f, 0.22, "triangle", 0.12, k * 0.26, 150); }); break;
+        case "g_snowmaiden": o.userData.act.kind = "jump"; [1319, 1568, 1760, 2093].forEach(function (f, k) { Snd.tone(f, 0.4, "sine", 0.05, k * 0.1); }); break;
+        case "g_mandarins": confetti(o, ["#f08a1c", "#ffb347", "#3f8a4f"], 50); Snd.tone(500, 0.1, "sine", 0.1, 0, 900); break;
+        case "g_gata": confetti(o, ["#e3a85a", "#c98a3e", "#fff4e2"], 45); Snd.tone(392, 0.12, "triangle", 0.08); Snd.tone(523, 0.16, "triangle", 0.08, 0.1); break;
+        case "g_sled": o.userData.act.kind = "hop2"; for (var jb = 0; jb < 10; jb++) Snd.tone(jb % 2 ? 2637 : 3136, 0.12, "sine", 0.035, jb * 0.07); break;
+        case "g_sign2027": o.userData.blinkUntil = now + 1600; Snd.tone(110, 0.3, "sawtooth", 0.03); Snd.noise(0.05, 0.2, 6000); break;
+        case "wreath": case "g_wreath": [1047, 1319, 1568, 2093].forEach(function (f, k) { Snd.tone(f, 0.45, "sine", 0.05, k * 0.11); }); break;
         case "lamp": case "candles":
           o.userData.off = !o.userData.off;
           o.traverse(function (m) { if (m.userData.flicker) m.visible = !o.userData.off; if (m.userData.shade) m.material.color.set(o.userData.off ? "#6b5a48" : "#ffd59a"); });
@@ -958,12 +1176,68 @@
     }
     function setLayout(l) {
       var src = valid(l) ? l : (opts.seed != null ? randomRoom(opts.seed) : DEFAULT);
-      layout = { v: 1, wall: WALLS[src.wall] ? src.wall : "cream", floor: FLOORS.indexOf(src.floor) >= 0 ? src.floor : "oak", glow: src.glow !== false,
+      layout = { v: 2, wall: WALLS[src.wall] ? src.wall : "cream", floor: FLOORS.indexOf(src.floor) >= 0 ? src.floor : "oak", glow: src.glow !== false,
         items: src.items.filter(function (it) { return CATALOG[it[0]]; }).slice(0, 40).map(function (it) { return [it[0], it[1] | 0, it[2] | 0, (it[3] | 0) % 4]; }) };
       if (typeof src.music === "string" && src.music) layout.music = src.music; // the song visitors hear (roomui.js SONGS)
+      // Before version 2 every room had the wreath fixed on the wall: such a room gets it as an item, once.
+      if (src.v !== 2 && layout.items.length < 40 && !layout.items.some(function (it) { return it[0] === "wreath"; }) && fitsIn(layout.items, WREATH_SPOT, -1)) layout.items.push(WREATH_SPOT.slice());
       selected = -1; applySurfaces(); rebuild();
     }
     function getLayout() { return JSON.parse(JSON.stringify(layout)); }
+
+    /* ---------- gifts: wrapped boxes guests left, opened by the owner ---------- */
+    // Boxes stand on free floor spots nearest the tree (else the middle of the room).
+    function setBoxes(list) {
+      boxes.forEach(function (b) { boxesRoot.remove(b.o); }); boxes = [];
+      var tr = null; layout.items.forEach(function (it) { if (!tr && (it[0] === "tree" || it[0] === "tree_small")) tr = it; });
+      var cx = tr ? tr[1] + 0.5 : 3.5, cz = tr ? tr[2] + 0.5 : 3.5, cells = [];
+      for (var x = 0; x < N; x++) for (var z = 0; z < N; z++) cells.push([x, z, Math.hypot(x + 0.5 - cx, z + 0.5 - cz)]);
+      cells.sort(function (a, b) { return a[2] - b[2]; });
+      (list || []).forEach(function (id, k) {
+        var spot = null;
+        for (var i = 0; i < cells.length && !spot; i++) {
+          var c = cells[i]; if (boxes.some(function (b) { return b.x === c[0] && b.z === c[1]; })) continue;
+          if (fits(["gifts", c[0], c[1], 0], -1)) spot = c;
+        }
+        if (!spot) spot = cells[k % cells.length];
+        var o = wrapped(id); o.position.set(spot[0] + 0.5, 0, spot[1] + 0.5); o.rotation.y = (id * 0.7) % 1.2 - 0.6; o.userData.baseRot = o.rotation.y;
+        o.scale.setScalar(1.2); o.userData.bobT = id; boxesRoot.add(o); boxes.push({ id: id, o: o, x: spot[0], z: spot[1] });
+      });
+    }
+    // A box that was just left: it pops in with confetti, so the guest sees where it landed.
+    function celebrateBox(id) {
+      var b = boxes.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+      b.o.userData.pop = performance.now(); b.o.scale.setScalar(0.01);
+      confetti(b.o, ["#ffd27a", "#ff6b57", "#7cc2ff", "#74e6a0", "#c7a0ff", "#fff4e2"], 110);
+      [523, 659, 784, 1047].forEach(function (f, k) { Snd.tone(f, 0.3, "sine", 0.07, k * 0.08); });
+    }
+    function tapBox(id) {
+      var b = boxes.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+      b.o.userData.wiggle = performance.now(); Snd.tone(660, 0.08, "sine", 0.06); Snd.tone(990, 0.1, "sine", 0.05, 0.07);
+      if (opts.onInteract) opts.onInteract("box");
+      if (opts.onBox) opts.onBox(id);
+    }
+    // Opens box `id`: the lid flies off and `item` takes its place. Answers "" (opening; onDone(layout) follows),
+    // "full" (40 items already) or "nospace" (no free spot for it).
+    function openBox(id, item, onDone) {
+      var b = boxes.filter(function (x) { return x.id === id; })[0];
+      if (!b || !CATALOG[item]) return "nospace";
+      if (layout.items.length >= 40) return "full";
+      boxesRoot.remove(b.o); // free its spot for the item, then put the box back for the show
+      var spot = !CATALOG[item].wall && fits([item, b.x, b.z, 0], -1) ? [item, b.x, b.z, 0] : freeSpot(item);
+      boxesRoot.add(b.o);
+      if (!spot) return "nospace";
+      b.o.userData.opening = performance.now();
+      confetti(b.o, ["#ffd27a", "#ff6b57", "#7cc2ff", "#74e6a0", "#c7a0ff", "#fff4e2"], 120);
+      Snd.noise(0.12, 0.35, 2600); [523, 659, 784, 1047, 1319].forEach(function (f, k) { Snd.tone(f, 0.35, "sine", 0.08, 0.15 + k * 0.08); });
+      setTimeout(function () {
+        boxesRoot.remove(b.o); boxes = boxes.filter(function (x) { return x !== b; });
+        layout.items.push(spot); rebuild();
+        var o = objs[objs.length - 1]; o.scale.setScalar(0.01); o.userData.pop = performance.now();
+        if (onDone) onDone(getLayout());
+      }, 750);
+      return "";
+    }
 
     /* ---------- loop ---------- */
     var running = false, visible = true, t0 = performance.now(), lastTex = 0;
@@ -989,6 +1263,19 @@
         for (var i = 0; i < b.vel.length; i++) { b.vel[i][1] -= 9.8 * 0.016; pa.setXYZ(i, pa.getX(i) + b.vel[i][0] * 0.016, Math.max(0.03, pa.getY(i) + b.vel[i][1] * 0.016), pa.getZ(i) + b.vel[i][2] * 0.016); }
         pa.needsUpdate = true; b.pts.material.opacity = Math.min(1, (1.8 - k) * 2); return true;
       });
+      boxes.forEach(function (b) {
+        var o = b.o, ud = o.userData;
+        if (ud.opening) {
+          var k = Math.min(1, (now - ud.opening) / 700), lid = o.children.filter(function (c) { return c.userData.lid; })[0];
+          if (lid) { lid.position.y = 0.48 + k * 2.2; lid.rotation.y = k * 7; lid.rotation.z = k * 1.2; }
+          o.scale.set(1.2 + k * 0.25, Math.max(0.01, 1.2 * (1 - k)), 1.2 + k * 0.25);
+          return;
+        }
+        if (ud.pop) { var kp = Math.min(1, (now - ud.pop) / 500); o.scale.setScalar(1.2 * (kp < 1 ? 1 + Math.sin(kp * Math.PI) * 0.25 - (1 - kp) * 0.9 : 1)); if (kp >= 1) ud.pop = 0; }
+        var w = ud.wiggle ? Math.max(0, 1 - (now - ud.wiggle) / 600) : 0;
+        o.position.y = Math.abs(Math.sin(t * 2.2 + ud.bobT)) * 0.06 + w * Math.abs(Math.sin(w * 18)) * 0.25;
+        o.rotation.y = ud.baseRot + Math.sin(t * 1.3 + ud.bobT) * 0.08 + w * Math.sin(w * 30) * 0.3;
+      });
       objs.forEach(function (o) {
         if (o.userData.pop) { var k2 = Math.min(1, (now - o.userData.pop) / 380); o.scale.setScalar(k2 < 1 ? 1 + Math.sin(k2 * Math.PI) * 0.15 - (1 - k2) * 0.9 : 1); if (k2 >= 1) o.userData.pop = 0; }
         else if (o.userData.act) {
@@ -1004,6 +1291,24 @@
           if (m.userData.spin) m.rotation.y = tb ? t * 9 : t;
           if (m.userData.swing) m.rotation.z = fast ? Math.sin(t * 9) * 0.4 : Math.sin(t * 2) * 0.15;
           if (m.userData.hat && o.userData.act) m.rotation.y = t * 12;
+          if (m.userData.snow) {
+            var sa = m.geometry.getAttribute("position"), fastS = o.userData.shakeUntil && now < o.userData.shakeUntil;
+            for (var si = 0; si < sa.count; si++) {
+              var sy = sa.getY(si) - (fastS ? 0.012 : 0.0012);
+              if (fastS) { sa.setX(si, Math.max(-0.17, Math.min(0.17, sa.getX(si) + (Math.random() - 0.5) * 0.03))); }
+              sa.setY(si, sy < 0.04 ? 0.34 : sy);
+            }
+            sa.needsUpdate = true;
+          }
+          if (m.userData.sparks) {
+            var pa2 = m.geometry.getAttribute("position"), tips = m.userData.sparks, big = o.userData.sparkUntil && now < o.userData.sparkUntil ? 2.2 : 1;
+            for (var pi = 0; pi < pa2.count; pi++) {
+              var tp = tips[pi % tips.length], ra = Math.random() * 0.14 * big, an = Math.random() * 6.28, an2 = Math.random() * 3.14;
+              pa2.setXYZ(pi, tp[0] + Math.cos(an) * Math.sin(an2) * ra, tp[1] + Math.cos(an2) * ra, tp[2] + Math.sin(an) * Math.sin(an2) * ra);
+            }
+            pa2.needsUpdate = true;
+          }
+          if (m.userData.neon) m.material.opacity = o.userData.blinkUntil && now < o.userData.blinkUntil ? (Math.sin(t * 40) > 0 ? 1 : 0.15) : 0.88 + 0.12 * Math.sin(t * 3);
         });
       });
       if (now - lastTex > 50) { lastTex = now; M.view.draw(t); M.screen.draw(t); }
@@ -1026,6 +1331,7 @@
       },
       mute: Snd.mute, muted: Snd.muted,
       poke: function (type) { for (var i = 0; i < objs.length; i++) if (objs[i].userData.type === type) { interact(i); return true; } return false; },
+      setBoxes: setBoxes, openBox: openBox, celebrateBox: celebrateBox,
       add: add, rotate: rotate, remove: remove, select: select, setStyle: setStyle, setLayout: setLayout, getLayout: getLayout,
       zoom: function (f) { orbit.dist = Math.max(8, Math.min(40, orbit.dist * f)); orbit.userZoom = true; aim(); },
       count: function () { return layout.items.length; },
@@ -1035,5 +1341,5 @@
     };
   }
 
-  window.Room = { create: create, thumbnails: thumbnails, randomRoom: randomRoom, TEMPLATES: Object.keys(TEMPLATES), CATALOG: CATALOG, ORDER: ORDER, WALLS: Object.keys(WALLS), FLOORS: FLOORS, DEFAULT: DEFAULT };
+  window.Room = { create: create, thumbnails: thumbnails, randomRoom: randomRoom, TEMPLATES: Object.keys(TEMPLATES), CATALOG: CATALOG, ORDER: ORDER, GIFT_ORDER: GIFT_ORDER, WALLS: Object.keys(WALLS), FLOORS: FLOORS, DEFAULT: DEFAULT };
 })();

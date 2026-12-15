@@ -248,6 +248,10 @@
         warmth: c.warmth || 0, visits: c.visits || 0, own: own, kicker: own ? t("room.kicker_own") : null,
         // Warmth is sent from one of my homes (the one My home shows); without a home, take one first.
         warmCode: own ? null : (mine()[myId()] || null), onNeedHome: function () { deselect(); randomFree(); },
+        // Gifts (0023): wrapped boxes from other homes; the owner opens them into the room.
+        gifts: Array.isArray(c.gifts) ? c.gifts : [], ownCode: own ? mine()[id] : null,
+        giftFrom: function (cell, sig) { var p = MC.isCell(m, cell) ? placeTitle(cell) : ""; return sig ? sig + (p ? " · " + p : "") : (p || t("room.gift_someone")); },
+        onGiftOpened: function (layout) { saveRoom(id, layout); c.room = layout; if (state.visit && state.visit.id === id && state.visit.raw) state.visit.raw.room = layout; },
         nextLabel: own ? "✎ " + t("room.edit_mine") : null, onNext: own ? function () { editMine(id, c.room); } : nextRoom
       });
     };

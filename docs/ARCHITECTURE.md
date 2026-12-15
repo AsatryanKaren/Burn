@@ -293,6 +293,32 @@ Rules and errors (checked in this order):
 
 Frontend: call `visit` once when a room opens; show `warmth`/`visits` from `get_cell` and update them from the `room-warmth` answer. After `warm`, show the heart as sent whether `already` is `true` or `false` (the visitor may have warmed this room before). A visitor without a home of their own is not sent to the server: the room shows a note and a button to take a place.
 
+### Room version 2: the wall wreath is an item (migration 0023)
+
+Until December 2026 the fir wreath on the left wall was part of every room and could not be removed. Now it is a normal wall item, `wreath` (one cell wide; its old place is the wall spot `[0, 2, 1]`), in the catalogue like the poster. A room with `"v": 2` has the wreath only if it is in `items`. A room with `"v": 1` (saved before) gets it added at its old place when the page opens it (if the spot is free and the room has fewer than 40 items), and is saved back as `"v": 2`, so a removed wreath stays removed. `validateRoom` accepts `v` 1 or 2 and keeps it; 0023 widens the `orders_room_shape` check to match.
+
+### Gifts between homes (migration 0023)
+
+The owner of a paid home can **leave a wrapped gift** in another lit home: one of ten New Year items that are never in the room catalogue (`g_mandarins`, `g_gata`, `g_champagne`, `g_globe`, `g_santa`, `g_snowmaiden`, `g_sign2027`, `g_sparklers`, `g_sled`, `g_wreath`; `ROOM_GIFT_ITEMS` in `validation.ts`, `GIFT_ORDER` in `room.js`). One gift per giver home per room. The box waits under the tree; anyone visiting sees it and who it is from. Only the owner of that home can open it; the item then joins their room like any other decor (it can be moved, turned or removed, not added again from the catalogue).
+
+- A room may hold a gift item only as many times as its owner opened that gift: `create-order` accepts none, `update-room` and `room-gift open` check the room against `room_gift_counts` (`400 ROOM_INVALID` otherwise).
+- Gifts belong to the light, not the plot (`order_id`), like warmth: a new owner of the plot doesn't see the old gifts.
+- At most 40 wrapped gifts wait in one room (`409 GIFTS_FULL`).
+- `get_cell` gains `gifts`: `[[id, item, sender_cell_id, sender_signature], ...]`, the wrapped gifts, oldest first, at most 40. The giver's signature only once approved (else null; the page shows the giver's place).
+
+Data: `room_gifts(id, cell_id → map_cells, order_id → orders (the receiving light), sender_order_id → orders (the giver's light), item, created_at, opened_at null until opened, unique(order_id, sender_order_id))`. RLS on, no policies, service role only. Service-role RPCs: `room_give_gift(p_cell_id, p_sender_order, p_item)` → `{ ok: true, id, already } | { ok: false, error: "NOT_LIT" | "OWN_HOME" | "GIFTS_FULL" | "INVALID_ARGS" }`; `room_open_gift(p_order_id, p_gift_id)` → `{ ok: true, item, already, opened: { item: n } } | { ok: false, error: "NOT_FOUND" }`; `room_gift_counts(p_order_id)` → `{ item: n }`.
+
+#### `POST room-gift` (verify_jwt false)
+
+```json
+{ "action": "give", "cell_id": 4321, "item": "g_globe", "code": "<giver's home key>" }   -> { "ok": true, "id": 17, "already": false }
+{ "action": "open", "gift_id": 17, "room": { ... }, "code": "<owner's home key>" }        -> { "ok": true, "item": "g_globe" }
+```
+
+`open` sends the room with the item already placed (the page finds the spot); it is saved like `update-room`.
+
+Errors (checked in this order): `400 INVALID_JSON`, `400 ACTION_INVALID`; give: `400 CELL_INVALID`, `400 GIFT_INVALID`; open: `400 GIFT_INVALID` (gift_id not a positive integer), `400 ROOM_INVALID` (shape); then `429 RATE_LIMITED` (30 per IP hash per hour); give: `403 HOME_REQUIRED`, `400 OWN_HOME`, `404 NOT_LIT`, `409 GIFTS_FULL`; open: `404 NOT_FOUND` (unknown key, or not a gift of this home), `409 ORDER_NOT_EDITABLE`, `400 ROOM_INVALID` (more gift items than opened gifts). Plus the browser-endpoint codes.
+
 ### Wish in the fire (migration 0013)
 
 One payment (a `light`, 600 AMD) includes **exactly one wish burned in the shared fire** (the same fire and counter as the papers). The buyer writes it after paying — or already while the order is saved before payments open (`awaiting_launch`); such a wish is not public until the order is paid. No separate payment, no second wish for the same light.

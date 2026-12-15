@@ -248,7 +248,22 @@
     <div class="rm-msg" id="rmMsg" hidden><p id="rmMsgText"></p><span id="rmMsgSig"></span></div>
     <div class="rm-acts">
       <button type="button" class="btn btn-paper rm-warm" id="rmWarm"><span aria-hidden="true">❤</span> <span id="rmWarmT">{{ t('room.warm') }}</span> <b id="rmWarmN"></b></button>
+      <button type="button" class="btn btn-paper rm-gift" id="rmGift"><span aria-hidden="true">🎁</span> <span id="rmGiftT">{{ t('room.gift') }}</span></button>
       <button type="button" class="btn btn-ghost" id="rmNext">{{ t('room.next') }} →</button>
+    </div>
+    <!-- Gifts between homes: a guest picks one of ten New Year gifts; it waits wrapped until the owner opens it. -->
+    <div class="rm-panel rm-gift-pick" id="rmGiftPick" hidden>
+      <p class="rm-panel-t">{{ t('room.gift_pick') }}</p>
+      <div class="rm-gift-items" id="rmGiftItems"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="rmGiftCancel">{{ t('room.gift_cancel') }}</button>
+    </div>
+    <div class="rm-panel rm-gift-card" id="rmGiftCard" hidden>
+      <p class="rm-panel-t" id="rmGiftCardT"></p>
+      <p class="rm-gift-card-d" id="rmGiftCardD"></p>
+      <div class="rm-acts">
+        <button type="button" class="btn btn-fire btn-sm" id="rmGiftOpen">🎁 {{ t('room.gift_open') }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="rmGiftCardX">{{ t('room.gift_later') }}</button>
+      </div>
     </div>
     <div class="rm-need" id="rmNeed" hidden>
       <p>{{ t('room.need_home') }}</p>

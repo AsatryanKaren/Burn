@@ -3,7 +3,7 @@
 //
 // The order code is the capability (as in order-status / start-payment).
 // Contract: docs/ARCHITECTURE.md "The room (3D room of a light)".
-//   400 INVALID_JSON, ROOM_INVALID (validateRoom)
+//   400 INVALID_JSON, ROOM_INVALID (validateRoom; gift items beyond the opened gifts, 0023)
 //   404 NOT_FOUND (unknown or malformed code)
 //   409 ORDER_NOT_EDITABLE (not a light, or status not awaiting_launch | pending | paid)
 //   429 RATE_LIMITED (60 per IP hash per hour; invalid rooms are not counted)
@@ -14,7 +14,8 @@ import { browserEndpoint, jsonResponse, readJson } from "../_shared/http.ts";
 import { ApiError, ErrorCode } from "../_shared/errors.ts";
 import { normalizeOrderCode } from "../_shared/codes.ts";
 import { checkRoomEditable, ROOM_EDITABLE_STATUSES, validateRoom } from "../_shared/validation.ts";
-import { findOrderByCode, updateOrderRoom } from "../_shared/db.ts";
+import { findOrderByCode, roomGiftCounts, updateOrderRoom } from "../_shared/db.ts";
+import { openedCounts } from "../_shared/gifts.ts";
 import { enforceRateLimit, requestIpHash } from "../_shared/ratelimit.ts";
 
 const cfg = getConfig();
@@ -33,7 +34,8 @@ Deno.serve(browserEndpoint(["POST"], cfg.cors, async (req) => {
   const code = normalizeOrderCode(b.code);
   if (!code) throw notFound();
 
-  const room = validateRoom(b.room);
+  // Gift items (0023) are checked against the owner's opened gifts once the order is known.
+  const room = validateRoom(b.room, "any");
   if (!room.ok) throw new ApiError(400, room.code, room.message);
 
   const ipHash = await requestIpHash(req, cfg.ipHashSalt);
@@ -42,6 +44,11 @@ Deno.serve(browserEndpoint(["POST"], cfg.cors, async (req) => {
   const order = await findOrderByCode(code);
   const decision = checkRoomEditable(order);
   if (!decision.ok) throw new ApiError(decision.status, decision.code, decision.message);
+
+  if (room.value.items.some((it) => it[0].startsWith("g_"))) {
+    const allowed = validateRoom(room.value, openedCounts(await roomGiftCounts(order!.id)));
+    if (!allowed.ok) throw new ApiError(400, allowed.code, allowed.message);
+  }
 
   // Conditional update: if the order was cancelled/refunded in between, nothing changes.
   const updated = await updateOrderRoom(order!.id, room.value, ROOM_EDITABLE_STATUSES);

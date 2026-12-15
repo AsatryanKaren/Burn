@@ -10,6 +10,7 @@ import type {
   ProductCode,
   Result,
   RoomFloor,
+  RoomGiftItem,
   RoomItem,
   RoomItemType,
   RoomLayout,
@@ -321,14 +322,36 @@ function validateLightFields(
 // else -> ROOM_INVALID. Footprint overlap is checked in the browser only.
 // ---------------------------------------------------------------------------
 
-export const ROOM_VERSION = 1;
+/**
+ * Room versions. 2 (December 2026): the wall wreath is an item ("wreath") the owner can
+ * move or remove. A room saved as 1 had it fixed on the wall; the page adds the item
+ * when it opens such a room, and saves it back as 2.
+ */
+export const ROOM_VERSION = 2;
+export const ROOM_VERSIONS: readonly number[] = [1, 2];
 export const ROOM_WALLS: readonly RoomWall[] = ["cream", "sage", "night", "berry"];
 export const ROOM_FLOORS: readonly RoomFloor[] = ["oak", "walnut", "tile"];
 export const ROOM_ITEM_TYPES: readonly RoomItemType[] = [
   "tree", "tree_small", "sofa", "armchair", "table", "tv", "fireplace", "gifts", "rug", "lamp",
   "shelf", "plant", "piano", "snowman", "cat", "dog", "candles", "pomegranates", "radio", "clock",
-  "console", "poster", "desk",
+  "console", "poster", "desk", "wreath",
 ];
+/**
+ * Gift-only items (room-gift, 0023): never in the catalogue, only from an opened gift.
+ * Keep in step with GIFT_ORDER in site/assets/js/room.js and gift_items in 0023.
+ */
+export const ROOM_GIFT_ITEMS: readonly RoomGiftItem[] = [
+  "g_mandarins", "g_gata", "g_champagne", "g_globe", "g_santa",
+  "g_snowmaiden", "g_sign2027", "g_sparklers", "g_sled", "g_wreath",
+];
+export function isGiftItem(type: unknown): type is RoomGiftItem {
+  return typeof type === "string" && (ROOM_GIFT_ITEMS as readonly string[]).includes(type);
+}
+/**
+ * Which gift items a room may hold: "any" (shape check only, before the owner's
+ * opened gifts are known), or the count of each opened gift. Default: none.
+ */
+export type RoomGiftAllowance = "any" | Partial<Record<RoomGiftItem, number>>;
 export const ROOM_MAX_ITEMS = 40;
 /** Grid cells 0..ROOM_GRID_MAX on x and z. */
 export const ROOM_GRID_MAX = 7;
@@ -376,12 +399,12 @@ function isIntIn(value: unknown, max: number): value is number {
 
 /**
  * Validates a room layout:
- *   { "v": 1, "wall": cream|sage|night|berry, "floor": oak|walnut|tile, "glow": boolean,
+ *   { "v": 1 | 2, "wall": cream|sage|night|berry, "floor": oak|walnut|tile, "glow": boolean,
  *     "items": [[type, x, z, r], ...], "music"?: one of ROOM_MUSIC }   (0..40 items, x/z 0..7, r 0..3)
  * The first five keys are required; "music" is optional (absent or null = no song); no other keys.
  * Item order is preserved. Returns a fresh canonical copy (key order v, wall, floor, glow, items, music).
  */
-export function validateRoom(value: unknown): Result<RoomLayout> {
+export function validateRoom(value: unknown, gifts?: RoomGiftAllowance): Result<RoomLayout> {
   const size = jsonBytes(value);
   if (size === null || size > ROOM_MAX_BYTES) return roomInvalid(`must be at most ${ROOM_MAX_BYTES} bytes of JSON.`);
   if (!isPlainObject(value)) return roomInvalid("must be a JSON object.");
@@ -394,7 +417,7 @@ export function validateRoom(value: unknown): Result<RoomLayout> {
   if (music !== undefined && music !== null && (typeof music !== "string" || !(ROOM_MUSIC as readonly string[]).includes(music))) {
     return roomInvalid("unknown music.");
   }
-  if (value.v !== ROOM_VERSION) return roomInvalid("v must be 1.");
+  if (typeof value.v !== "number" || !ROOM_VERSIONS.includes(value.v)) return roomInvalid("v must be 1 or 2.");
   if (typeof value.wall !== "string" || !(ROOM_WALLS as readonly string[]).includes(value.wall)) {
     return roomInvalid("unknown wall.");
   }
@@ -412,7 +435,7 @@ export function validateRoom(value: unknown): Result<RoomLayout> {
     const it: unknown = rawItems[i];
     if (!Array.isArray(it) || it.length !== 4) return roomInvalid(`item ${i} must be [type, x, z, r].`);
     const [type, x, z, r] = it;
-    if (typeof type !== "string" || !(ROOM_ITEM_TYPES as readonly string[]).includes(type)) {
+    if (typeof type !== "string" || !((ROOM_ITEM_TYPES as readonly string[]).includes(type) || isGiftItem(type))) {
       return roomInvalid(`item ${i} has an unknown type.`);
     }
     if (!isIntIn(x, ROOM_GRID_MAX) || !isIntIn(z, ROOM_GRID_MAX)) {
@@ -423,8 +446,11 @@ export function validateRoom(value: unknown): Result<RoomLayout> {
     items.push([type as RoomItemType, x + 0, z + 0, r + 0]);
   }
 
+  const extra = giftsOverAllowance(items, gifts);
+  if (extra) return roomInvalid(`${extra} is a gift this room did not receive.`);
+
   const room: RoomLayout = {
-    v: ROOM_VERSION,
+    v: value.v as 1 | 2,
     wall: value.wall as RoomWall,
     floor: value.floor as RoomFloor,
     glow: value.glow,
@@ -434,6 +460,22 @@ export function validateRoom(value: unknown): Result<RoomLayout> {
   const outSize = jsonBytes(room);
   if (outSize === null || outSize > ROOM_MAX_BYTES) return roomInvalid(`must be at most ${ROOM_MAX_BYTES} bytes of JSON.`);
   return { ok: true, value: room };
+}
+
+/**
+ * The first gift item the room holds more of than its owner opened, or null.
+ * "any" allows every gift item; no allowance allows none (create-order).
+ */
+export function giftsOverAllowance(items: readonly RoomItem[], gifts?: RoomGiftAllowance): string | null {
+  if (gifts === "any") return null;
+  const used: Record<string, number> = {};
+  for (const it of items) {
+    if (!isGiftItem(it[0])) continue;
+    used[it[0]] = (used[it[0]] ?? 0) + 1;
+    const allowed = gifts ? (gifts[it[0]] ?? 0) : 0;
+    if (used[it[0]] > allowed) return it[0];
+  }
+  return null;
 }
 
 /** Order statuses in which the buyer may still change the room (update-room). */

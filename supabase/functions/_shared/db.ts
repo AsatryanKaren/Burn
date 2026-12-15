@@ -204,6 +204,33 @@ export async function addRoomVisit(cellId: number, visitor: string): Promise<unk
 }
 
 /**
+ * Leaves a wrapped gift in a lit plot's room, once per sender home (room_give_gift, 0023):
+ * { ok: true, id, already } or { ok: false, error: "NOT_LIT" | "OWN_HOME" | "GIFTS_FULL" | "INVALID_ARGS" }.
+ */
+export async function giveRoomGift(cellId: number, senderOrderId: number, item: string): Promise<unknown> {
+  const { data, error } = await db().rpc("room_give_gift", { p_cell_id: cellId, p_sender_order: senderOrderId, p_item: item });
+  if (error) throw dbError("room_give_gift", error);
+  return data;
+}
+
+/**
+ * Opens a gift of the home whose light is `orderId` (room_open_gift, 0023):
+ * { ok: true, item, already, opened: { item: n } } or { ok: false, error: "NOT_FOUND" }.
+ */
+export async function openRoomGift(orderId: number, giftId: number): Promise<unknown> {
+  const { data, error } = await db().rpc("room_open_gift", { p_order_id: orderId, p_gift_id: giftId });
+  if (error) throw dbError("room_open_gift", error);
+  return data;
+}
+
+/** How many gifts of each item the light `orderId` opened (room_gift_counts, 0023): { item: n }. */
+export async function roomGiftCounts(orderId: number): Promise<unknown> {
+  const { data, error } = await db().rpc("room_gift_counts", { p_order_id: orderId });
+  if (error) throw dbError("room_gift_counts", error);
+  return data;
+}
+
+/**
  * Saves the one wish of a light order (burn_wish, 0013). Returns the raw RPC
  * answer: { ok: true, burn_number, already } or { ok: false, error } (see
  * _shared/firewish.ts burnWishDecision).

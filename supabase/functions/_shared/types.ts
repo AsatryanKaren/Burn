@@ -20,11 +20,19 @@ export type RoomFloor = "oak" | "walnut" | "tile";
 export type RoomItemType =
   | "tree" | "tree_small" | "sofa" | "armchair" | "table" | "tv" | "fireplace" | "gifts" | "rug" | "lamp"
   | "shelf" | "plant" | "piano" | "snowman" | "cat" | "dog" | "candles" | "pomegranates" | "radio" | "clock"
-  | "console" | "poster" | "desk";
+  | "console" | "poster" | "desk" | "wreath" | RoomGiftItem;
+/**
+ * Items that only come as a gift from another home (room-gift, migration 0023).
+ * A room may hold one of these only for each such gift its owner opened.
+ */
+export type RoomGiftItem =
+  | "g_mandarins" | "g_gata" | "g_champagne" | "g_globe" | "g_santa"
+  | "g_snowmaiden" | "g_sign2027" | "g_sparklers" | "g_sled" | "g_wreath";
 /** [type, x 0..7, z 0..7, r 0..3 quarter turns] */
 export type RoomItem = [RoomItemType, number, number, number];
 export interface RoomLayout {
-  v: 1;
+  /** 2: the wall wreath is an item (validation.ts ROOM_VERSION). */
+  v: 1 | 2;
   wall: RoomWall;
   floor: RoomFloor;
   glow: boolean;

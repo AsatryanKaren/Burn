@@ -44,7 +44,7 @@ const opt = { emailRequired: false };
 test("contract lists", () => {
   assert.deepEqual(ROOM_WALLS, ["cream", "sage", "night", "berry"]);
   assert.deepEqual(ROOM_FLOORS, ["oak", "walnut", "tile"]);
-  assert.equal(ROOM_ITEM_TYPES.length, 23);
+  assert.equal(ROOM_ITEM_TYPES.length, 24); // 24th: "wreath" (room version 2)
   assert.equal(ROOM_MAX_ITEMS, 40);
   assert.equal(ROOM_MAX_BYTES, 4096);
 });
@@ -114,10 +114,13 @@ test("keys: missing, extra, prototype tricks", () => {
   assert.equal(code(validateRoom(new Fake())), "ROOM_INVALID");
 });
 
-test("v must be exactly the number 1", () => {
-  for (const v of [0, 2, "1", 1.5, null, true]) {
+test("v must be exactly the number 1 or 2", () => {
+  for (const v of [0, 3, "1", "2", 1.5, null, true]) {
     assert.equal(code(validateRoom({ ...room(), v })), "ROOM_INVALID", String(v));
   }
+  // 2: the wall wreath is an item; the version is kept as sent
+  const r = validateRoom({ ...room(), v: 2, items: [["wreath", 0, 2, 1]] });
+  assert.equal(r.ok && r.value.v, 2);
 });
 
 test("wall / floor from the lists only (case-sensitive, no trimming)", () => {

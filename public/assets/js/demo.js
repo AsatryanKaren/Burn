@@ -58,6 +58,11 @@
       if (path === "/functions/v1/order-status") return json(order(o));
       if (path === "/functions/v1/start-payment") return json({ error: { code: "ALREADY_PAID" } }, 409);
       if (path === "/functions/v1/update-room") { o.room = body.room; save(s); return json({ ok: true }); }
+      if (path === "/functions/v1/room-gift" && body.action === "give") {
+        o.gave = o.gave || {}; var already = !!o.gave[body.cell_id];
+        if (!already) { o.gave[body.cell_id] = Date.now(); save(s); }
+        return json({ ok: true, id: o.gave[body.cell_id], already: already });
+      }
       if (path === "/functions/v1/burn-wish") {
         if (o.fire) return json({ ok: true, already: true, burn_number: null });
         o.fire = { text: body.text, show_on_stream: !!body.show_on_stream }; save(s);
@@ -66,7 +71,7 @@
     }
     if (path === "/rest/v1/rpc/get_cell" && byCell(body.p_cell_id)) {
       var d = byCell(body.p_cell_id);
-      return json({ cell_id: d.cell_id, status: "lit", message: d.text, signature: d.light_signature, lit_at: new Date(d.t).toISOString(), room: d.room, warmth: 0, visits: 0 });
+      return json({ cell_id: d.cell_id, status: "lit", message: d.text, signature: d.light_signature, lit_at: new Date(d.t).toISOString(), room: d.room, warmth: 0, visits: 0, gifts: [] });
     }
     if (path === "/functions/v1/room-warmth" && byCell(body.cell_id)) return json({ ok: true, warmth: 0, visits: 0 });
     if (path === "/rest/v1/rpc/get_map") {

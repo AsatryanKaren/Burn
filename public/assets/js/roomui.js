@@ -1,5 +1,7 @@
 /* The room overlay: decorate your plot's room, or step into someone else's.
-   RoomUI.open({ mode: "edit"|"view", layout, cellId, title, kicker, message, signature, warmth, visits, own, nextLabel, onDone(layout, imageUrl), onNext() })
+   RoomUI.open({ mode: "edit"|"view", layout, cellId, title, kicker, message, signature, warmth, visits, own, nextLabel, onDone(layout, imageUrl), onNext(),
+                 gifts: [[id, item, senderCell, senderSignature], ...], warmCode (my home key, as a guest), ownCode (this home's key, as its owner),
+                 giftFrom(senderCell, senderSignature) -> "who it is from", onGiftOpened(layout) })
    three.js and room.js are loaded only when a room is first opened. */
 (function () {
   "use strict";
@@ -175,6 +177,79 @@
       A.toast(v !== k ? v : t("burn.errors.UNKNOWN"));
     });
   });
+  /* ---------- gifts between homes ---------- */
+  // A guest (with a home) leaves one wrapped gift per home; the owner taps a box and opens it.
+  function giftedKey(id, code) { return "gifted:" + id + ":" + (code || ""); }
+  // After leaving a gift (one per home) the button goes away; the box in the room shows it.
+  function hasGifted(o) { return !!o.warmCode && A.store.get(giftedKey(o.cellId, o.warmCode)) === "1"; }
+  function paintGift(o) { $("rmGift").hidden = !!o.own || hasGifted(o); }
+  function waitingIds(o) { return (o.gifts || []).map(function (g) { return g[0]; }); }
+  function giftOf(o, id) { return (o.gifts || []).filter(function (g) { return g[0] === id; })[0] || null; }
+  function errToast(err) {
+    var c = (err && err.code) || "UNKNOWN", k = "room.gift_errors." + c, v = t(k);
+    if (v === k) { k = "burn.errors." + c; v = t(k); }
+    A.toast(v !== k ? v : t("burn.errors.UNKNOWN"));
+  }
+  // While a gift panel is open it takes the place of the message and the buttons, so the room stays in view.
+  function hidePanels() { $("rmGiftPick").hidden = true; $("rmGiftCard").hidden = true; $("rmNeed").hidden = true; $("rmVisit").classList.remove("has-panel"); }
+  function showPanel(id) { hidePanels(); $(id).hidden = false; $("rmVisit").classList.add("has-panel"); }
+  var giftsBuilt = false;
+  function buildGiftItems() {
+    if (giftsBuilt || !window.Room) return; giftsBuilt = true;
+    var thumbs = window.Room.thumbnails(84);
+    $("rmGiftItems").innerHTML = window.Room.GIFT_ORDER.map(function (k) {
+      return '<button type="button" class="rm-item" data-gift="' + k + '">' +
+        (thumbs[k] ? '<img src="' + thumbs[k] + '" alt="">' : "") + "<span>" + esc(t("room.items." + k)) + "</span></button>";
+    }).join("");
+  }
+  $("rmGift").addEventListener("click", function () {
+    var o = cur; if (!o || o.mode !== "view" || o.own || !room) return;
+    if (!o.warmCode) { hidePanels(); $("rmNeed").hidden = false; return; }
+    if (hasGifted(o)) { A.toast(t("room.gift_already")); return; }
+    buildGiftItems(); showPanel("rmGiftPick");
+  });
+  $("rmGiftCancel").addEventListener("click", hidePanels);
+  $("rmGiftItems").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-gift]"), o = cur; if (!b || !o || !room) return;
+    var item = b.getAttribute("data-gift"), key = giftedKey(o.cellId, o.warmCode);
+    hidePanels(); A.store.set(key, "1"); paintGift(o);
+    A.api.fn("room-gift", { action: "give", cell_id: o.cellId, item: item, code: o.warmCode }).then(function (r) {
+      if (!r || !r.id) throw { code: "UNKNOWN" };
+      if (r.already) { A.toast(t("room.gift_already")); return; } // given before (another device): the button stays hidden
+      o.gifts = (o.gifts || []).concat([[r.id, item, null, null]]);
+      if (cur === o && room) { room.setBoxes(waitingIds(o)); room.celebrateBox(r.id); }
+      A.toast(t("room.gift_left"));
+    }).catch(function (err) { A.store.set(key, ""); if (cur === o) paintGift(o); errToast(err); });
+  });
+  var cardGift = null;
+  function onBox(id) {
+    var o = cur, g = o && giftOf(o, id); if (!g) return;
+    cardGift = id;
+    var from = o.giftFrom ? o.giftFrom(g[2], g[3]) : "";
+    $("rmGiftCardT").textContent = from ? t("room.gift_from", { name: from }) : t("room.gift_wrapped");
+    $("rmGiftCardD").textContent = o.own ? t("room.gift_open_d") : t("room.gift_owner_only");
+    $("rmGiftOpen").hidden = !(o.own && o.ownCode);
+    $("rmGiftCardX").textContent = t(o.own ? "room.gift_later" : "room.gift_ok"); // a guest can't open it: just close
+    showPanel("rmGiftCard");
+  }
+  $("rmGiftCardX").addEventListener("click", hidePanels);
+  $("rmGiftOpen").addEventListener("click", function () {
+    var o = cur, id = cardGift, g = o && giftOf(o, id); if (!g || !room || !o.ownCode) return;
+    hidePanels();
+    var res = room.openBox(id, g[1], function (layout) {
+      o.gifts = o.gifts.filter(function (x) { return x[0] !== id; });
+      A.api.fn("room-gift", { action: "open", gift_id: id, room: layout, code: o.ownCode }).then(function () {
+        o.layout = layout; if (o.onGiftOpened) o.onGiftOpened(layout);
+        A.toast(t("room.gift_opened", { item: t("room.items." + g[1]) }));
+      }).catch(function (err) {
+        // Not saved: the gift waits wrapped again next time.
+        o.gifts = o.gifts.concat([g]); errToast(err);
+      });
+    });
+    if (res === "full") A.toast(t("room.gift_room_full"));
+    else if (res === "nospace") A.toast(t("room.gift_no_space"));
+  });
+
   $("rmNext").addEventListener("click", function () { if (cur && cur.onNext) cur.onNext(); });
   $("rmNeedGo").addEventListener("click", function () { var o = cur; close(); if (o && o.onNeedHome) o.onNeedHome(); });
 
@@ -196,13 +271,13 @@
     $("rmTitle").textContent = o.title || "";
     $("rmDone").hidden = !edit; $("rmDock").hidden = !edit; $("rmSel").hidden = true;
     $("rmVisit").hidden = edit; $("rmNext").hidden = !o.onNext;
-    $("rmWarm").hidden = !!o.own; $("rmNeed").hidden = true;
+    $("rmWarm").hidden = !!o.own; $("rmGift").hidden = edit || !!o.own; hidePanels();
     $("rmNext").textContent = o.nextLabel || t("room.next") + " →";
     var hasMsg = !edit && (o.message || o.signature);
     $("rmMsg").hidden = !hasMsg;
     if (hasMsg) { $("rmMsgText").textContent = o.message || ""; $("rmMsgSig").textContent = o.signature ? t("lights.lit_by", { name: o.signature }) : ""; }
     if (!edit) {
-      paintVisit(o);
+      paintVisit(o); paintGift(o);
       // The owner's own visits don't count; everyone else counts once per room (visitorId).
       if (o.cellId != null && !o.own) A.api.fn("room-warmth", { cell_id: o.cellId, action: "visit", visitor: visitorId() }).then(function (r) {
         if (r && typeof r.visits === "number" && cur === o) { o.visits = r.visits; paintVisit(o); }
@@ -221,9 +296,13 @@
       var c = $("roomCanvas"), fresh = c.cloneNode(false); c.parentNode.replaceChild(fresh, c);
       room = window.Room.create(fresh, {
         editable: edit, layout: o.layout, seed: o.cellId, onSelect: onSelect, onChange: syncStyles,
-        onInteract: function () { $("rmTap").classList.add("gone"); }
+        onInteract: function () { $("rmTap").classList.add("gone"); }, onBox: onBox
       });
       if (!room) { close(); A.toast(t("lights.map_err")); return; }
+      if (!edit && o.gifts && o.gifts.length) {
+        room.setBoxes(waitingIds(o));
+        if (o.own) A.toast(t(o.gifts.length === 1 ? "room.gift_have_1" : "room.gift_have", { n: o.gifts.length }));
+      }
       room.mute(muted);
       if (edit) { buildDock(); syncStyles(); }
       // In the editor a song plays only when one is picked. Every home has music for its guests: the owner's song, or else one that belongs to this
