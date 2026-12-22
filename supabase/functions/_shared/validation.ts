@@ -335,6 +335,8 @@ export const ROOM_ITEM_TYPES: readonly RoomItemType[] = [
   "tree", "tree_small", "sofa", "armchair", "table", "tv", "fireplace", "gifts", "rug", "lamp",
   "shelf", "plant", "piano", "snowman", "cat", "dog", "candles", "pomegranates", "radio", "clock",
   "console", "poster", "desk", "wreath",
+  // people who live in the room (PEOPLE in site/assets/js/room.js)
+  "p_santa", "p_scrooge", "p_nazar", "p_snowqueen", "p_nutcracker", "p_elf", "p_gingerbread",
 ];
 /**
  * Gift-only items (room-gift, 0023): never in the catalogue, only from an opened gift.

@@ -44,7 +44,7 @@ const opt = { emailRequired: false };
 test("contract lists", () => {
   assert.deepEqual(ROOM_WALLS, ["cream", "sage", "night", "berry"]);
   assert.deepEqual(ROOM_FLOORS, ["oak", "walnut", "tile"]);
-  assert.equal(ROOM_ITEM_TYPES.length, 24); // 24th: "wreath" (room version 2)
+  assert.equal(ROOM_ITEM_TYPES.length, 31); // 24 things and 7 people
   assert.equal(ROOM_MAX_ITEMS, 40);
   assert.equal(ROOM_MAX_BYTES, 4096);
 });
@@ -181,6 +181,15 @@ test("one bad item anywhere rejects the whole room", () => {
   const items = Array.from({ length: 39 }, () => ["cat", 0, 0, 0]);
   items.push(["cat", 0, 0, 9]);
   assert.equal(code(validateRoom({ ...room(), items })), "ROOM_INVALID");
+});
+
+test("people who live in the room are ordinary items; unknown characters are not", () => {
+  const people = ["p_santa", "p_scrooge", "p_nazar", "p_snowqueen", "p_nutcracker", "p_elf", "p_gingerbread"];
+  const items = people.map((p, i) => [p, i, 6, 0]);
+  const r = validateRoom({ ...room(), items });
+  assert.ok(r.ok);
+  if (r.ok) assert.deepEqual(r.value.items, items);
+  assert.equal(code(validateRoom({ ...room(), items: [["p_someone", 0, 0, 0]] })), "ROOM_INVALID");
 });
 
 test("size limit: over 4096 bytes of JSON is rejected before anything else", () => {

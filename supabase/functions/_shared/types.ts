@@ -20,7 +20,8 @@ export type RoomFloor = "oak" | "walnut" | "tile";
 export type RoomItemType =
   | "tree" | "tree_small" | "sofa" | "armchair" | "table" | "tv" | "fireplace" | "gifts" | "rug" | "lamp"
   | "shelf" | "plant" | "piano" | "snowman" | "cat" | "dog" | "candles" | "pomegranates" | "radio" | "clock"
-  | "console" | "poster" | "desk" | "wreath" | RoomGiftItem;
+  | "console" | "poster" | "desk" | "wreath"
+  | "p_santa" | "p_scrooge" | "p_nazar" | "p_snowqueen" | "p_nutcracker" | "p_elf" | "p_gingerbread" | RoomGiftItem;
 /**
  * Items that only come as a gift from another home (room-gift, migration 0023).
  * A room may hold one of these only for each such gift its owner opened.
