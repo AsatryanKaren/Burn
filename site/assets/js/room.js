@@ -14,6 +14,10 @@
     piano: { w: 2, d: 1 }, snowman: { w: 1, d: 1 }, cat: { w: 1, d: 1 }, dog: { w: 1, d: 1 },
     candles: { w: 1, d: 1 }, pomegranates: { w: 1, d: 1 }, radio: { w: 1, d: 1 }, clock: { w: 1, d: 1 },
     console: { w: 1, d: 1 }, poster: { w: 2, d: 1, wall: true }, desk: { w: 2, d: 2 }, wreath: { w: 1, d: 1, wall: true },
+    // people who live in the room: they walk around by themselves (stands: never sits down; pace: cells a second)
+    p_santa: { w: 1, d: 1, person: true, pace: 0.75 }, p_scrooge: { w: 1, d: 1, person: true, pace: 0.65 }, p_nazar: { w: 1, d: 1, person: true, pace: 0.95 },
+    p_snowqueen: { w: 1, d: 1, person: true, pace: 0.8, stands: true }, p_nutcracker: { w: 1, d: 1, person: true, pace: 0.9 },
+    p_elf: { w: 1, d: 1, person: true, pace: 1.3 }, p_gingerbread: { w: 1, d: 1, person: true, pace: 1.2 },
     // gifts from other homes (room-gift): never in the catalogue, only from an opened gift
     g_mandarins: { w: 1, d: 1, gift: true }, g_gata: { w: 1, d: 1, gift: true }, g_champagne: { w: 1, d: 1, gift: true },
     g_globe: { w: 1, d: 1, gift: true }, g_santa: { w: 1, d: 1, gift: true }, g_snowmaiden: { w: 1, d: 1, gift: true },
@@ -22,6 +26,8 @@
   };
   // What a guest can leave as a gift. Keep in step with ROOM_GIFT_ITEMS (validation.ts) and 0023.
   var GIFT_ORDER = ["g_mandarins", "g_gata", "g_champagne", "g_globe", "g_santa", "g_snowmaiden", "g_sign2027", "g_sparklers", "g_sled", "g_wreath"];
+  // Keep in step with ROOM_ITEM_TYPES (validation.ts).
+  var PEOPLE = ["p_santa", "p_scrooge", "p_nazar", "p_snowqueen", "p_nutcracker", "p_elf", "p_gingerbread"], MAX_PEOPLE = 6;
   var ORDER = ["tree", "fireplace", "sofa", "armchair", "table", "tv", "gifts", "rug", "lamp", "shelf", "piano", "plant",
     "tree_small", "candles", "pomegranates", "radio", "clock", "snowman", "cat", "dog", "console", "poster", "wreath", "desk"];
   var WALLS = { cream: ["#d9c7a6", "#cdb894"], sage: ["#8aa38c", "#7d957f"], night: ["#2b375a", "#232d48"], berry: ["#7e3340", "#6f2c36"] };
@@ -74,9 +80,10 @@
     if (CATALOG[it[0]].flat) return true;
     var wall = !!CATALOG[it[0]].wall;
     if (wall && !onFreeWall(it)) return false;
-    var mine = cellsOf(it), on = surfaceIndex(items, it, ignore);
+    var mine = cellsOf(it), on = surfaceIndex(items, it, ignore), person = !!CATALOG[it[0]].person;
     return items.every(function (o, i) {
       if (i === ignore || CATALOG[o[0]].flat || !!CATALOG[o[0]].wall !== wall) return true;
+      if (!person && CATALOG[o[0]].person) return true; // people make way for furniture
       if (i === on) return true; // standing on this desk
       if (SURFACES[it[0]] && surfaceIndex(items, o, -1) === ignore && ignore >= 0) return true; // a desk moving with things on it
       var theirs = cellsOf(o); return !mine.some(function (c) { return theirs.indexOf(c) >= 0; });
@@ -348,8 +355,65 @@
     M.glass = mat("#e8f2ff", { transparent: true, opacity: 0.35, roughness: 0.05 }); M.bubbly = mat("#f3d98a", { transparent: true, opacity: 0.8, roughness: 0.1 });
     M.glassBall = new THREE.MeshStandardMaterial({ color: "#d8ecff", transparent: true, opacity: 0.28, roughness: 0.02, metalness: 0.2, emissive: "#9cc8ff", emissiveIntensity: 0.12, depthWrite: false });
     M.gataSide = mat("#c98a3e", { roughness: 0.7 });
+    // people
+    M.coat = mat("#4a4f5e", { roughness: 0.95 }); M.mustard = mat("#a8803a"); M.berryCloth = mat("#7c1f33", { roughness: 0.95 }); M.leafCloth = mat("#2f7d46", { roughness: 0.9 });
+    M.fur = mat("#3a2a20", { roughness: 1, flatShading: true }); M.darkHair = mat("#241812"); M.silverHair = mat("#a9c3e6", { roughness: 0.6 }); M.blush = mat("#d9796a");
+    M.iceWhite = mat("#e6f1fb", { roughness: 0.45 }); M.cape = mat("#6fa6dc", { roughness: 0.6, side: THREE.DoubleSide }); M.dough = mat("#a9682f", { roughness: 0.9 });
+    M.ice = mat("#c9ecff", { roughness: 0.1, emissive: "#7cc8ff", emissiveIntensity: 0.45 });
     return M;
   }
+  /* A walking figure: legs, body, arms and head on pivots, so the people of the room can move.
+     Returns { g, body, head, armL, armR, legs }. Everything on the body is measured from the hip. */
+  var HIP = 0.36;
+  function figure(o) {
+    var g = new THREE.Group(), inn = new THREE.Group(), skin = o.skin || M.skin; g.add(inn); inn.scale.setScalar((o.s || 1) * 1.12);
+    var legs = [-1, 1].map(function (sd) {
+      var l = new THREE.Group(); l.position.set(sd * 0.09, HIP, 0); inn.add(l);
+      if (!o.noLegs) { var w = o.lw || 0.07; l.add(cyl(w, w * 0.92, HIP - 0.05, o.leg, 0, 0.05 - HIP)); l.add(box(0.13, 0.08, 0.21, o.shoe, 0, -HIP, 0.035)); }
+      return l;
+    });
+    var body = new THREE.Group(); body.position.y = HIP; inn.add(body);
+    body.add(cyl(o.tt, o.tb, 0.42, o.torso));
+    var arms = [-1, 1].map(function (sd) {
+      var a = new THREE.Group(), w = o.aw || 0.055; a.position.set(sd * (o.tt + 0.045), 0.38, 0); a.rotation.z = sd * 0.2; body.add(a);
+      a.add(cyl(w, w * 1.05, 0.28, o.sleeve || o.torso, 0, -0.28)); a.add(sph(w, o.sleeve || o.torso, 0, 0, 0, 10)); a.add(sph(w * 1.05, o.hand, 0, -0.32, 0, 10));
+      return a;
+    });
+    var head = new THREE.Group(); head.position.y = 0.58; body.add(head);
+    head.add(sph(0.17, skin)); [-0.06, 0.06].forEach(function (x) { head.add(sph(0.021, M.black, x, 0.03, 0.158, 8)); });
+    g.userData.rig = { body: body, head: head, armL: arms[0], armR: arms[1], legs: legs, inn: inn };
+    return { g: g, body: body, head: head, armL: arms[0], armR: arms[1], legs: legs };
+  }
+  // A person is made of many small parts. On a phone each part costs a draw call (twice, with shadows),
+  // so the still parts of every moving piece (body, head, an arm, a leg) are baked into one mesh per material.
+  function bake(g) {
+    var groups = []; g.traverse(function (o) { if (o.isGroup) groups.push(o); });
+    groups.forEach(function (grp) {
+      var by = new Map();
+      grp.children.slice().forEach(function (m) {
+        if (!m.isMesh || Object.keys(m.userData).length) return; // spinning or glowing parts stay apart
+        if (!by.has(m.material)) by.set(m.material, []); by.get(m.material).push(m);
+      });
+      by.forEach(function (list, material) {
+        if (list.length < 2) return;
+        var pos = [], nor = [], uv = [], idx = [], base = 0;
+        list.forEach(function (m) {
+          m.updateMatrix(); var geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+          var p = geo.getAttribute("position"), n = geo.getAttribute("normal"), u = geo.getAttribute("uv");
+          for (var i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); }
+          if (geo.index) for (var j = 0; j < geo.index.count; j++) idx.push(geo.index.getX(j) + base); else for (var k = 0; k < p.count; k++) idx.push(k + base);
+          base += p.count; grp.remove(m); m.geometry.dispose(); geo.dispose();
+        });
+        var bg = new THREE.BufferGeometry();
+        bg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); bg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        bg.setIndex(base > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+        var one = new THREE.Mesh(bg, material); one.castShadow = one.receiveShadow = true; grp.add(one);
+      });
+    });
+    return g;
+  }
+  function ring(r, t, m, x, y, z) { var a = new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, 22), m); a.rotation.x = Math.PI / 2; a.position.set(x, y, z); a.castShadow = true; return a; }
+  function smile(head, m) { var s = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.011, 6, 14, Math.PI * 0.8), m); s.rotation.z = Math.PI * 1.1; s.position.set(0, -0.045, 0.158); head.add(s); }
   // a small round side table; gifts that sit on a table stand on it (top at h)
   function sideTable(h) {
     var g = new THREE.Group();
@@ -630,6 +694,100 @@
       var shine = sph(0.04, glowMat("#ffffff"), -0.1, 0.3, 0.14, 8); shine.scale.set(1, 1.6, 0.4); inner.add(shine);
       return g;
     },
+    /* ----- people who live in the room (they walk: see "the people" in create) -----
+       Folk and fairy-tale characters whose stories are in the public domain, drawn our own way.
+       No characters owned by a studio or a publisher. */
+    // Santa Claus: a round belly, a short red coat, a floppy hat and a sack of gifts
+    p_santa: function () {
+      var p = figure({ torso: M.santaRed, leg: M.santaRed, shoe: M.black, hand: M.white, tt: 0.17, tb: 0.23 });
+      var belly = sph(0.21, M.santaRed, 0, 0.14, 0.05); p.body.add(belly);
+      p.body.add(cyl(0.24, 0.25, 0.07, M.white, 0, -0.05)); p.body.add(cyl(0.225, 0.235, 0.06, M.black, 0, 0.08, 0.02)); p.body.add(box(0.1, 0.08, 0.03, M.gold, 0, 0.07, 0.255));
+      var sack = sph(0.2, M.brown, 0.02, 0.24, -0.25); sack.scale.y = 1.2; p.body.add(sack); p.body.add(box(0.12, 0.12, 0.12, M.green2, 0.05, 0.42, -0.24)); p.body.add(box(0.1, 0.1, 0.1, M.gold, -0.08, 0.42, -0.26));
+      var beard = sph(0.15, M.white, 0, -0.1, 0.08); beard.scale.set(1, 1.05, 0.7); p.head.add(beard); p.head.add(sph(0.032, M.red2, 0, -0.005, 0.175, 8));
+      [-1, 1].forEach(function (sd) { var mu = sph(0.045, M.white, sd * 0.045, -0.045, 0.165, 8); mu.scale.set(1.5, 0.7, 0.7); p.head.add(mu); });
+      p.head.add(cyl(0.18, 0.18, 0.07, M.white, 0, 0.06)); p.head.add(cone(0.165, 0.26, M.santaRed, 0, 0.12, 0, 16));
+      var tip = cone(0.075, 0.2, M.santaRed, 0, 0, 0, 12); tip.position.set(0.09, 0.36, -0.02); tip.rotation.z = -1.7; p.head.add(tip); p.head.add(sph(0.05, M.white, 0.2, 0.33, -0.02, 10));
+      return bake(p.g);
+    },
+    // Ebenezer Scrooge (Dickens, 1843): the grumpy one, in a top hat, with a cane and a red scarf
+    p_scrooge: function () {
+      var coat = M.coat, p = figure({ torso: coat, leg: M.chair, shoe: M.black, hand: M.skin, tt: 0.14, tb: 0.2 });
+      p.body.add(cyl(0.19, 0.23, 0.22, coat, 0, -0.18)); p.body.add(box(0.12, 0.34, 0.03, M.mustard, 0, 0.03, 0.165));
+      [0.08, 0.18, 0.28].forEach(function (y) { p.body.add(sph(0.014, M.gold, 0, y, 0.19, 6)); });
+      p.body.add(ring(0.13, 0.05, M.red, 0, 0.42, 0)); p.body.add(box(0.09, 0.28, 0.04, M.red, 0.09, 0.14, 0.18));
+      var nose = cone(0.035, 0.13, M.skin, 0, 0, 0, 8); nose.rotation.x = Math.PI / 2 + 0.25; nose.position.set(0, -0.02, 0.21); p.head.add(nose);
+      [-1, 1].forEach(function (sd) {
+        var br = box(0.085, 0.022, 0.03, M.white, sd * 0.06, 0.068, 0.155); br.rotation.z = sd * 0.45; p.head.add(br); // frown
+        var wh = sph(0.065, M.white, sd * 0.155, -0.04, 0.02, 10); wh.scale.set(0.6, 1.5, 1); p.head.add(wh);
+      });
+      p.head.add(box(0.08, 0.014, 0.02, M.woodDark, 0, -0.095, 0.145));
+      p.head.add(cyl(0.24, 0.24, 0.025, M.black, 0, 0.1)); p.head.add(cyl(0.155, 0.145, 0.27, M.black, 0, 0.12)); p.head.add(cyl(0.15, 0.15, 0.05, M.red, 0, 0.125));
+      p.armR.add(cyl(0.015, 0.015, 0.52, M.wood, 0, -0.76, 0.05)); p.armR.add(sph(0.032, M.gold, 0, -0.24, 0.05, 10));
+      return bake(p.g);
+    },
+    // Brave Nazar (Tumanyan, 1912): a big fur hat, a bigger moustache and a sword
+    p_nazar: function () {
+      var p = figure({ torso: M.berryCloth, leg: M.blue, shoe: M.woodDark, hand: M.skin, tt: 0.16, tb: 0.2, lw: 0.09 });
+      p.body.add(cyl(0.205, 0.26, 0.2, M.berryCloth, 0, -0.16)); p.body.add(cyl(0.21, 0.215, 0.08, M.gold, 0, 0.02)); p.body.add(box(0.05, 0.32, 0.02, M.gold, 0, 0.1, 0.17));
+      [-1, 1].forEach(function (sd) { for (var i = 0; i < 3; i++) p.body.add(box(0.022, 0.07, 0.02, M.cream, sd * (0.055 + i * 0.03), 0.24, 0.155 - i * 0.012)); });
+      p.head.add(sph(0.045, M.skin, 0, -0.01, 0.175, 10));
+      [-1, 1].forEach(function (sd) {
+        var mu = cone(0.036, 0.2, M.darkHair, 0, 0, 0, 8); mu.rotation.z = -sd * 1.35; mu.position.set(sd * 0.09, -0.045, 0.16); p.head.add(mu);
+        var br = box(0.08, 0.026, 0.03, M.darkHair, sd * 0.06, 0.07, 0.15); br.rotation.z = -sd * 0.2; p.head.add(br);
+      });
+      p.head.add(cyl(0.2, 0.185, 0.22, M.fur, 0, 0.08));
+      var fr = rnd(17); for (var f = 0; f < 22; f++) { var a = f / 22 * 6.28; p.head.add(sph(0.045 + fr() * 0.015, M.fur, Math.cos(a) * 0.185, 0.11 + fr() * 0.18, Math.sin(a) * 0.185, 6)); }
+      var sw = new THREE.Group(); sw.add(box(0.045, 0.5, 0.025, M.metal, 0, -0.5)); sw.add(box(0.16, 0.03, 0.05, M.gold, 0, 0)); sw.add(cyl(0.02, 0.02, 0.1, M.woodDark, 0, 0.03)); sw.position.set(-0.25, 0.06, 0); sw.rotation.x = 0.35; p.body.add(sw);
+      return bake(p.g);
+    },
+    // The Snow Queen (Andersen, 1844): a white gown, a cape and a crown of ice
+    p_snowqueen: function () {
+      var p = figure({ torso: M.iceWhite, sleeve: M.iceWhite, hand: M.skin, tt: 0.12, tb: 0.15, noLegs: true });
+      p.body.add(cyl(0.15, 0.33, 0.38, M.iceWhite, 0, -0.36, 0, 24)); p.body.add(cyl(0.335, 0.345, 0.045, M.iceBlue, 0, -0.36, 0, 24)); p.body.add(ring(0.15, 0.022, M.metal, 0, 0.03, 0));
+      var cape = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.41, 0.74, 20, 1, true, Math.PI * 0.55, Math.PI * 0.9), M.cape); cape.position.set(0, 0.03, -0.02); p.body.add(cape);
+      p.body.add(ring(0.13, 0.045, M.white, 0, 0.4, 0));
+      var hair = sph(0.183, M.silverHair, 0, 0.045, -0.028); p.head.add(hair); var long = sph(0.13, M.silverHair, 0, -0.16, -0.12); long.scale.set(1, 1.7, 0.6); p.head.add(long);
+      for (var i = 0; i < 7; i++) { var a = -1.2 + i * 0.4, h = i === 3 ? 0.24 : 0.13 + (i % 2) * 0.04, ic = cone(0.032, h, M.ice, Math.sin(a) * 0.15, 0.13, Math.cos(a) * 0.15 - 0.02, 5); p.head.add(ic); }
+      p.head.add(ring(0.155, 0.018, M.metal, 0, 0.135, -0.02));
+      p.armR.add(cyl(0.014, 0.014, 0.95, M.metal, 0, -0.72, 0.05)); var st = new THREE.Mesh(new THREE.OctahedronGeometry(0.075), M.ice); st.position.set(0, 0.3, 0.05); st.userData.spin = true; p.armR.add(st);
+      return bake(p.g);
+    },
+    // The Nutcracker (Hoffmann, 1816): a painted wooden soldier
+    p_nutcracker: function () {
+      var p = figure({ torso: M.santaRed, leg: M.white, shoe: M.black, hand: M.white, tt: 0.17, tb: 0.17 });
+      p.body.add(cyl(0.18, 0.18, 0.05, M.black, 0, 0)); p.body.add(box(0.07, 0.055, 0.03, M.gold, 0, 0, 0.17));
+      [0.1, 0.19, 0.28].forEach(function (y) { p.body.add(box(0.2, 0.02, 0.02, M.gold, 0, y, 0.165)); });
+      [-1, 1].forEach(function (sd) { p.body.add(cyl(0.075, 0.085, 0.035, M.gold, sd * 0.18, 0.39)); p.legs[sd < 0 ? 0 : 1].add(cyl(0.076, 0.07, 0.17, M.black, 0, -0.33)); });
+      p.head.add(box(0.13, 0.13, 0.05, M.white, 0, -0.2, 0.13)); p.head.add(box(0.12, 0.045, 0.03, M.white, 0, -0.075, 0.155)); p.head.add(box(0.1, 0.012, 0.035, M.black, 0, -0.045, 0.155));
+      [-1, 1].forEach(function (sd) { p.head.add(sph(0.035, M.blush, sd * 0.1, -0.03, 0.125, 8)); var hr = box(0.05, 0.18, 0.13, M.white, sd * 0.165, -0.12, -0.01); p.head.add(hr); });
+      p.head.add(sph(0.026, M.blush, 0, 0, 0.17, 8));
+      p.head.add(cyl(0.16, 0.175, 0.3, M.black, 0, 0.09)); p.head.add(cyl(0.18, 0.18, 0.035, M.gold, 0, 0.09)); p.head.add(cyl(0.165, 0.165, 0.025, M.gold, 0, 0.37));
+      var em = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), M.star); em.position.set(0, 0.24, 0.17); p.head.add(em); var pl = sph(0.05, M.santaRed, 0, 0.45, 0.06, 10); pl.scale.y = 1.6; p.head.add(pl);
+      return bake(p.g);
+    },
+    // Santa's helper: small and quick, striped tights and a bell on the hat
+    p_elf: function () {
+      var p = figure({ torso: M.leafCloth, leg: M.white, shoe: M.red, hand: M.skin, tt: 0.13, tb: 0.17, s: 0.88 });
+      p.legs.forEach(function (l) { [0.06, 0.14, 0.22].forEach(function (y) { l.add(cyl(0.073, 0.073, 0.035, M.red, 0, -y - 0.03)); }); l.add(sph(0.026, M.gold, 0, -0.29, 0.16, 8)); });
+      p.body.add(cyl(0.185, 0.24, 0.12, M.leafCloth, 0, -0.1)); p.body.add(cyl(0.178, 0.182, 0.05, M.woodDark, 0, 0.02)); p.body.add(box(0.07, 0.06, 0.03, M.gold, 0, 0.015, 0.17));
+      for (var i = 0; i < 9; i++) { var a = i / 9 * 6.28, co = cone(0.05, 0.12, M.red, 0, 0, 0, 4); co.rotation.x = Math.PI; co.position.set(Math.sin(a) * 0.13, 0.36, Math.cos(a) * 0.13); p.body.add(co); }
+      [-1, 1].forEach(function (sd) { var e = cone(0.05, 0.16, M.skin, 0, 0, 0, 8); e.rotation.z = -sd * 1.2; e.position.set(sd * 0.2, 0.02, 0); p.head.add(e); p.head.add(sph(0.032, M.blush, sd * 0.1, -0.045, 0.125, 8)); });
+      p.head.add(sph(0.028, M.skin, 0, -0.01, 0.175, 8)); smile(p.head, M.woodDark);
+      p.head.add(cyl(0.178, 0.178, 0.055, M.red, 0, 0.07)); p.head.add(cone(0.165, 0.34, M.leafCloth, 0, 0.12, 0, 16)); p.head.add(sph(0.042, M.gold, 0, 0.47, 0, 10));
+      return bake(p.g);
+    },
+    // The gingerbread man (an old folk tale): cookie dough, white icing, sweet buttons
+    p_gingerbread: function () {
+      var d = M.dough, p = figure({ torso: d, leg: d, shoe: d, hand: d, skin: d, tt: 0.17, tb: 0.18, lw: 0.085, aw: 0.07, s: 0.95 });
+      [[0.31, M.red2], [0.2, M.leafCloth], [0.09, M.red2]].forEach(function (b) { p.body.add(sph(0.032, b[1], 0, b[0], 0.17, 10)); });
+      [p.armL, p.armR].forEach(function (a) { a.add(ring(0.072, 0.014, M.white, 0, -0.24, 0)); });
+      p.legs.forEach(function (l) { l.add(ring(0.086, 0.014, M.white, 0, -0.22, 0)); });
+      p.head.scale.set(1.15, 1.1, 0.9); smile(p.head, M.white);
+      [-1, 1].forEach(function (sd) { p.head.add(sph(0.034, M.blush, sd * 0.1, -0.03, 0.128, 8)); });
+      for (var i = 0; i < 7; i++) { var a = -0.95 + i * 0.32; p.head.add(sph(0.026, M.white, Math.sin(a) * 0.13, 0.115 + Math.abs(i % 2) * 0.02, Math.cos(a) * 0.12, 8)); }
+      p.body.add(box(0.1, 0.06, 0.04, M.red2, -0.07, 0.38, 0.15)); p.body.add(box(0.1, 0.06, 0.04, M.red2, 0.07, 0.38, 0.15)); p.body.add(sph(0.032, M.red2, 0, 0.41, 0.17, 8));
+      return bake(p.g);
+    },
     // Ձմեռ պապ: long red coat, white beard, round fur hat and a staff with a star
     g_santa: function () {
       var g = new THREE.Group();
@@ -745,8 +903,9 @@
     var d = new THREE.DirectionalLight("#ffe2bd", 1.0); d.position.set(3, 5, 4); sc.add(d);
     var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
     thumbCache = {};
-    ORDER.concat(GIFT_ORDER).forEach(function (type) {
+    PEOPLE.concat(ORDER, GIFT_ORDER).forEach(function (type) {
       var o = BUILD[type](); sc.add(o);
+      if (CATALOG[type].person) o.rotation.y = 0.5; // face the camera
       var bb = new THREE.Box3().setFromObject(o), ctr = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
       var rad = Math.max(sz.x, sz.y, sz.z) * 0.62 + 0.05;
       cam.position.set(ctr.x + rad * 2.3, ctr.y + rad * 1.5, ctr.z + rad * 2.6); cam.lookAt(ctr);
@@ -865,6 +1024,7 @@
       o.position.set(it[1] + f.w / 2, (o.userData.layer || 0) + top, it[2] + f.d / 2);
       o.userData.baseY = o.position.y; // its resting height (on a desk, a rug's layer); tap animations return here
       o.rotation.y = it[3] * Math.PI / 2; o.userData.baseRot = o.rotation.y;
+      if (CATALOG[it[0]].person) walks.set(it, walkerAt(it)); // starts (again) from its own cell
     }
     function rebuild() {
       while (itemsRoot.children.length) itemsRoot.remove(itemsRoot.children[0]);
@@ -875,9 +1035,11 @@
         // striped mix of both, so each one lies a few millimetres above the one placed before it.
         if (CATALOG[it[0]].flat) o.userData.layer = 0.004 * flatN++;
         o.traverse(function (m) { if (m.isMesh) { m.castShadow = it[0] !== "rug"; } });
-        place(o, it); itemsRoot.add(o); return o;
+        var w = walks.get(it); // someone already walking stays where they are when another item is added
+        place(o, it); if (w) walks.set(it, w);
+        itemsRoot.add(o); return o;
       });
-      updateLights(); updateMarker();
+      updateLights(); updateMarker(); gridNow = null; // the people see the new furniture at once
     }
     function updateLights() {
       // Positions below come from each item's world matrix, which three.js only refreshes when it
@@ -933,12 +1095,168 @@
       if (!on) return;
       var f = fp(it[0], it[3]);
       marker.scale.set(f.w, f.d, 1); markerEdge.scale.set(f.w, f.d, 1);
-      marker.position.x = markerEdge.position.x = it[1] + f.w / 2; marker.position.z = markerEdge.position.z = it[2] + f.d / 2;
+      var w = !dragging && isPerson(it) && walks.get(it); // a person: where they are now
+      marker.position.x = markerEdge.position.x = w ? w.x : it[1] + f.w / 2; marker.position.z = markerEdge.position.z = w ? w.z : it[2] + f.d / 2;
       // above the highest rug, so the highlight never hides under one
       var top = 0.004 * Math.max(0, flatN - 1), on = surfaceIndex(layout.items, it, selected);
       if (on >= 0) top = SURFACES[layout.items[on][0]].top; // on a desk: highlight its spot on the desktop
       marker.position.y = 0.02 + top; markerEdge.position.y = 0.025 + top;
       marker.material.color.set(bad ? "#ff6b57" : "#ffc46b"); markerEdge.material.color.set(bad ? "#ff6b57" : "#ffc46b");
+    }
+
+    /* ---------- the people: they walk around, sit, dance and use the things in the room ---------- */
+    // Where a person is lives in `walks` (by layout item), not in the layout: the layout keeps only
+    // the cell where they start, so walking never counts as an edit and never needs saving.
+    var walks = new WeakMap(), lastWalk = 0, gridAt = 0, gridNow = null;
+    var USES = { fireplace: "warm", tree: "reach", tree_small: "reach", shelf: "reach", piano: "play", desk: "play", tv: "watch",
+      radio: "dance", cat: "pet", dog: "pet", gifts: "pet", snowman: "wave", g_globe: "pet", g_santa: "wave", g_snowmaiden: "wave", sofa: "sit", armchair: "sit" };
+    var FRONT = { fireplace: true, shelf: true, piano: true, desk: true, tv: true, sofa: true, armchair: true }; // used from the front only
+    var SOLO = ["wave", "look", "dance", "look"];
+    function isPerson(it) { return !!(it && CATALOG[it[0]].person); }
+    // 1 = furniture or a wrapped gift stands on that cell
+    function blockedCells() {
+      var g = new Uint8Array(N * N);
+      layout.items.forEach(function (it) {
+        var c = CATALOG[it[0]]; if (c.flat || c.wall || c.person) return;
+        var f = fp(it[0], it[3]); for (var x = 0; x < f.w; x++) for (var z = 0; z < f.d; z++) g[(it[1] + x) * N + it[2] + z] = 1;
+      });
+      boxes.forEach(function (b) { g[b.x * N + b.z] = 1; });
+      return g;
+    }
+    function cellAt(v) { return Math.max(0, Math.min(N - 1, Math.floor(v))); }
+    // the free cell nearest to a point (or null in a completely full room); people avoid each other's cells
+    function nearestFree(x, z, me) {
+      var g = blockedCells(), best = null, bd = 1e9;
+      layout.items.forEach(function (it) { var w = isPerson(it) && it !== me && walks.get(it); if (w && !w.seat) g[cellAt(w.x) * N + cellAt(w.z)] = 1; });
+      for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) { var d = Math.hypot(i + 0.5 - x, j + 0.5 - z); if (!g[i * N + j] && d < bd) { bd = d; best = [i, j]; } }
+      return best;
+    }
+    function walkerAt(it) {
+      return { x: it[1] + 0.5, z: it[2] + 0.5, y: 0, rot: it[3] * Math.PI / 2, path: [], mode: "look", until: performance.now() + 700 + Math.random() * 1200, next: null, seat: null, step: 0 };
+    }
+    // Before someone is added or moved: everyone's cell in the layout becomes the one they stand on now,
+    // so nobody is kept off a cell a person has already left.
+    function syncPeople() {
+      var g = blockedCells();
+      layout.items.forEach(function (it) { var w = isPerson(it) && walks.get(it); if (!w || w.seat) return; var x = cellAt(w.x), z = cellAt(w.z); if (!g[x * N + z]) { it[1] = x; it[2] = z; } });
+    }
+    // The editor takes hold of a person: they stop on the nearest free cell, which becomes their place.
+    function settle(i) {
+      var it = layout.items[i]; if (!isPerson(it)) return;
+      var w = walks.get(it), c = w && nearestFree(w.x, w.z, it); if (!c) return;
+      it[1] = c[0]; it[2] = c[1]; place(objs[i], it);
+    }
+    // every cell reachable from c: { prev, dist }; diagonals only where no corner would be cut
+    function reach(g, c) {
+      var prev = new Int16Array(N * N).fill(-1), dist = new Int16Array(N * N).fill(-1), q = [c]; dist[c] = 0;
+      for (var h = 0; h < q.length; h++) {
+        var a = q[h], x = (a / N) | 0, z = a % N;
+        [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (d) {
+          var nx = x + d[0], nz = z + d[1], b = nx * N + nz;
+          if (nx < 0 || nz < 0 || nx >= N || nz >= N || g[b] || dist[b] >= 0) return;
+          if (d[0] && d[1] && (g[nx * N + z] || g[x * N + nz])) return;
+          dist[b] = dist[a] + 1; prev[b] = a; q.push(b);
+        });
+      }
+      return { prev: prev, dist: dist };
+    }
+    function seatTaken(seat, slot, me) { return layout.items.some(function (o) { var w = o !== me && isPerson(o) && walks.get(o), s = w && (w.seat || w.next && w.next.seat); return !!s && s.it === seat && s.slot === slot; }); }
+    // Decide what to do next: go to something in the room and use it, or just stroll.
+    function decide(it, w, g) {
+      var c = cellAt(w.x) * N + cellAt(w.z), R = reach(g, c), goals = [], a = CATALOG[it[0]];
+      var busy = {}; layout.items.forEach(function (o) { var ow = o !== it && isPerson(o) && walks.get(o); if (ow && !ow.seat) { var e = ow.path.length ? ow.path[ow.path.length - 1] : [cellAt(ow.x), cellAt(ow.z)]; busy[e[0] * N + e[1]] = 1; } });
+      if (Math.random() < 0.7) layout.items.forEach(function (o) {
+        var use = USES[o[0]]; if (!use || o === w.last || (use === "sit" && a.stands)) return;
+        var f = fp(o[0], o[3]), fx = [0, 1, 0, -1][o[3]], fz = [1, 0, -1, 0][o[3]], mine = [];
+        for (var x = o[1] - 1; x <= o[1] + f.w; x++) for (var z = o[2] - 1; z <= o[2] + f.d; z++) {
+          var ix = x >= o[1] && x < o[1] + f.w, iz = z >= o[2] && z < o[2] + f.d;
+          if (ix === iz || x < 0 || z < 0 || x >= N || z >= N) continue; // inside, a corner, or outside the room
+          if (FRONT[o[0]] && !(fx ? iz && (x - o[1] - (fx > 0 ? f.w - 1 : 0)) * fx > 0 : ix && (z - o[2] - (fz > 0 ? f.d - 1 : 0)) * fz > 0)) continue;
+          var k = x * N + z; if (R.dist[k] >= 0 && !busy[k]) mine.push(k);
+        }
+        if (!mine.length) return;
+        var goal = { cell: mine[(Math.random() * mine.length) | 0], act: use, it: o };
+        if (use === "sit") {
+          var slots = o[0] === "sofa" ? [-0.42, 0.42] : [0], open = slots.filter(function (s) { return !seatTaken(o, s, it); }); if (!open.length) return;
+          goal.seat = { it: o, slot: open[(Math.random() * open.length) | 0], at: o.join() };
+        }
+        goals.push(goal);
+      });
+      var pick = goals[(Math.random() * goals.length) | 0];
+      if (!pick) {
+        var far = []; for (var k2 = 0; k2 < N * N; k2++) if (R.dist[k2] >= 2 && R.dist[k2] <= 7 && !busy[k2]) far.push(k2);
+        pick = { cell: far.length ? far[(Math.random() * far.length) | 0] : c, act: SOLO[(Math.random() * SOLO.length) | 0] };
+      }
+      w.path = []; for (var p = pick.cell; p !== c && p >= 0; p = R.prev[p]) w.path.unshift([(p / N) | 0, p % N]);
+      w.next = pick; w.last = pick.it || null; w.mode = "walk";
+    }
+    function turn(from, to, k) { var d = (to - from) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return from + d * k; }
+    function walkFrame(now, t) {
+      var dt = Math.min(0.05, (now - lastWalk) / 1000); lastWalk = now;
+      if (!gridNow || now - gridAt > 200) { gridNow = blockedCells(); gridAt = now; }
+      layout.items.forEach(function (it, i) {
+        if (!isPerson(it) || !objs[i]) return;
+        var o = objs[i], w = walks.get(it), ud = o.userData; if (!w) return;
+        var held = down && down.item === i && opts.editable, cheer = w.cheer && now < w.cheer;
+        if (w.seat && (layout.items.indexOf(w.seat.it) < 0 || w.seat.it.join() !== w.seat.at)) { // the seat was moved or removed
+          var fc = nearestFree(w.x, w.z, it); w.seat = null; w.y = 0; w.mode = "look"; w.until = now + 600; if (fc) { w.x = fc[0] + 0.5; w.z = fc[1] + 0.5; }
+        }
+        if (!held && !cheer && !ud.act) {
+          if (w.mode === "walk") {
+            var n = w.path[0];
+            if (n && (gridNow[n[0] * N + n[1]] || gridNow[cellAt(w.x) * N + cellAt(w.z)])) { w.path = []; w.next = null; w.mode = "look"; w.until = now + 300; } // something was put in the way (or on them)
+            else if (n) {
+              var tx = n[0] + 0.5 - w.x, tz = n[1] + 0.5 - w.z, d = Math.hypot(tx, tz), sp = (CATALOG[it[0]].pace || 0.9) * dt;
+              w.rot = turn(w.rot, Math.atan2(tx, tz), Math.min(1, dt * 9)); w.step += sp * 8;
+              if (d <= sp) { w.x = n[0] + 0.5; w.z = n[1] + 0.5; w.path.shift(); } else { w.x += tx / d * sp; w.z += tz / d * sp; }
+            } else {
+              var g = w.next || { act: "look" }; w.next = null; w.mode = g.act; w.face = null;
+              w.until = now + (g.act === "sit" ? 7000 : 3200) + Math.random() * 3500;
+              if (g.it && layout.items.indexOf(g.it) >= 0) { var f = fp(g.it[0], g.it[3]); w.face = Math.atan2(g.it[1] + f.w / 2 - w.x, g.it[2] + f.d / 2 - w.z); }
+              if (g.seat) {
+                if (layout.items.indexOf(g.seat.it) < 0 || g.seat.it.join() !== g.seat.at) { w.mode = "look"; w.until = now + 500; }
+                else {
+                  var sf = fp(g.it[0], g.it[3]), a = g.it[3] * Math.PI / 2; w.seat = g.seat; w.t0 = now; w.back = [w.x, w.z]; w.face = a;
+                  w.to = [g.it[1] + sf.w / 2 + Math.cos(a) * g.seat.slot + Math.sin(a) * 0.1, g.it[2] + sf.d / 2 - Math.sin(a) * g.seat.slot + Math.cos(a) * 0.1];
+                }
+              }
+            }
+          } else if (now > w.until || (!w.seat && gridNow[cellAt(w.x) * N + cellAt(w.z)])) { // done, or furniture landed on their cell
+            if (w.seat) { // get up: back to the cell in front of the seat
+              var bc = [cellAt(w.back[0]), cellAt(w.back[1])]; if (gridNow[bc[0] * N + bc[1]]) bc = nearestFree(w.x, w.z, it) || bc;
+              w.seat = null; w.y = 0; w.x = bc[0] + 0.5; w.z = bc[1] + 0.5; w.mode = "look"; w.until = now + 400;
+            } else {
+              if (gridNow[cellAt(w.x) * N + cellAt(w.z)]) { var nf = nearestFree(w.x, w.z, it); if (nf) { w.x = nf[0] + 0.5; w.z = nf[1] + 0.5; } }
+              decide(it, w, gridNow);
+            }
+          }
+          if (w.mode !== "walk" && w.face != null) w.rot = turn(w.rot, w.face, Math.min(1, dt * 7));
+          if (w.seat) { var ks = Math.min(1, (now - w.t0) / 450); w.x = w.back[0] + (w.to[0] - w.back[0]) * ks; w.z = w.back[1] + (w.to[1] - w.back[1]) * ks; w.y = 0.22 * ks + Math.sin(ks * Math.PI) * 0.18; }
+        } else if (cheer && !w.seat) w.rot = turn(w.rot, orbit.az, Math.min(1, dt * 9)); // look at the visitor
+        // ud.baseY / baseRot: where the tap animations return to
+        o.position.set(w.x, w.y, w.z); o.rotation.y = w.rot; ud.baseY = w.y; ud.baseRot = w.rot;
+        pose(o, w, cheer ? "cheer" : held ? "look" : w.mode, t + i * 1.7, dt);
+      });
+      if (selected >= 0 && !dragging && isPerson(layout.items[selected])) updateMarker(); // the highlight walks with them
+    }
+    // Joint angles for what they are doing, eased so one pose flows into the next.
+    function pose(o, w, mode, t, dt) {
+      var r = o.userData.rig, k = Math.min(1, dt * 10), s = Math.sin, sit = !!w.seat;
+      var p = { aL: 0, aR: 0, zL: -0.2, zR: 0.2, lL: 0, lR: 0, lean: 0, sway: 0, hx: 0, hy: 0, y: 0 };
+      if (mode === "walk") { var q = s(w.step); p.lL = q * 0.6; p.lR = -q * 0.6; p.aL = -q * 0.55; p.aR = q * 0.55; p.lean = 0.05; p.y = Math.abs(Math.cos(w.step)) * 0.035; p.sway = q * 0.04; }
+      else if (mode === "warm") { p.aL = -1.25 + s(t * 5) * 0.09; p.aR = -1.25 - s(t * 5) * 0.09; p.zL = 0.12; p.zR = -0.12; p.lean = 0.1; }
+      else if (mode === "reach") { p.aL = -2.1 + s(t * 2.4) * 0.45; p.aR = -2.1 - s(t * 2.4) * 0.45; p.hx = -0.25; }
+      else if (mode === "play") { p.aL = -1.15 + s(t * 9) * 0.16; p.aR = -1.15 - s(t * 9 + 1) * 0.16; p.zL = -0.05 + s(t * 1.7) * 0.18; p.zR = 0.05 + s(t * 1.7) * 0.18; p.sway = s(t * 2.2) * 0.07; p.hx = 0.16; }
+      else if (mode === "pet") { p.lean = 0.5; p.aR = -1.05 + s(t * 6) * 0.2; p.aL = -0.35; p.hx = 0.1; }
+      else if (mode === "dance") { p.y = Math.abs(s(t * 5)) * 0.09; p.sway = s(t * 5) * 0.16; p.aL = -1.7 + s(t * 5) * 0.9; p.aR = -1.7 - s(t * 5) * 0.9; p.zL = -0.5; p.zR = 0.5; p.lL = s(t * 5) * 0.35; p.lR = -s(t * 5) * 0.35; p.hy = s(t * 2.5) * 0.3; }
+      else if (mode === "wave") { p.aR = -2.7; p.zR = 0.35 + s(t * 8) * 0.35; p.hy = s(t * 1.2) * 0.2; }
+      else if (mode === "cheer") { p.aL = -2.8 + s(t * 14) * 0.25; p.aR = -2.8 - s(t * 14) * 0.25; p.zL = -0.4; p.zR = 0.4; p.hx = -0.12; }
+      else { p.hy = s(t * 0.9) * 0.55; p.aL = s(t * 1.3) * 0.06; p.aR = -p.aL; p.lean = s(t * 1.6) * 0.012; }
+      if (sit) { p.lL = -1.42 + s(t * 2) * 0.07; p.lR = -1.42 - s(t * 2) * 0.07; p.lean = -0.08; if (mode !== "cheer") { p.aL = p.aR = -0.75; p.hy = s(t * 0.8) * 0.4; } }
+      function ease(ob, ax, v) { ob.rotation[ax] += (v - ob.rotation[ax]) * k; }
+      ease(r.armL, "x", p.aL); ease(r.armR, "x", p.aR); ease(r.armL, "z", p.zL); ease(r.armR, "z", p.zR);
+      ease(r.legs[0], "x", p.lL); ease(r.legs[1], "x", p.lR); ease(r.body, "x", p.lean); ease(r.body, "z", p.sway); ease(r.head, "x", p.hx); ease(r.head, "y", p.hy);
+      r.inn.position.y += (p.y - r.inn.position.y) * Math.min(1, k * 2);
     }
 
     /* ---------- camera ---------- */
@@ -1016,7 +1334,7 @@
       setNdc(e);
       var bx = boxes.length ? pickBox() : null;
       down = { x: e.clientX, y: e.clientY, az: orbit.az, pol: orbit.pol, moved: 0, box: bx, item: bx != null ? -1 : pickItem() };
-      if (down.item >= 0 && opts.editable) { select(down.item); var fc = floorCell(), it = layout.items[down.item]; dragFrom = { it: it.slice(), off: fc ? [fc[0] - it[1], fc[1] - it[2]] : [0.5, 0.5], riders: riders(down.item) }; }
+      if (down.item >= 0 && opts.editable) { syncPeople(); settle(down.item); select(down.item); var fc = floorCell(), it = layout.items[down.item]; dragFrom = { it: it.slice(), off: fc ? [fc[0] - it[1], fc[1] - it[2]] : [0.5, 0.5], riders: riders(down.item) }; }
       orbit.autoT = performance.now() + 6000;
     });
     canvas.addEventListener("pointermove", function (e) {
@@ -1094,6 +1412,7 @@
       var o = objs[i]; if (!o) return;
       var type = o.userData.type, now = performance.now();
       o.userData.act = { t0: now, kind: "bounce" };
+      if (isPerson(layout.items[i])) { var pw = walks.get(layout.items[i]); o.userData.act.kind = "hop2"; if (pw) pw.cheer = now + 1700; }
       if (opts.onInteract) opts.onInteract(type);
       switch (type) {
         case "tree": case "tree_small":
@@ -1115,6 +1434,13 @@
         case "g_sparklers": o.userData.sparkUntil = now + 2000; for (var s2 = 0; s2 < 14; s2++) Snd.noise(0.02, 0.2, 5000 + Math.random() * 2000, s2 * 0.08); break;
         case "g_champagne": confetti(o, ["#fff4c2", "#ffe08a", "#ffffff"], 70); Snd.noise(0.06, 0.6, 900); Snd.tone(1200, 0.25, "sine", 0.06, 0.05, 500); break;
         case "g_santa": o.userData.act.kind = "jump"; [196, 196, 196].forEach(function (f, k) { Snd.tone(f, 0.22, "triangle", 0.12, k * 0.26, 150); }); break;
+        case "p_santa": [196, 196, 196].forEach(function (f, k) { Snd.tone(f, 0.22, "triangle", 0.12, k * 0.26, 150); }); confetti(o, ["#c8243c", "#ffffff", "#ffd27a"], 40); break;
+        case "p_scrooge": Snd.tone(150, 0.28, "sawtooth", 0.05, 0, 105); Snd.tone(128, 0.4, "sawtooth", 0.05, 0.34, 85); confetti(o, ["#e9c77b", "#ffd86b"], 36); break;
+        case "p_nazar": [392, 523, 659, 784].forEach(function (f, k) { Snd.tone(f, 0.16, "square", 0.045, k * 0.13); }); Snd.noise(0.12, 0.25, 5200, 0.5); break;
+        case "p_snowqueen": [2093, 1760, 1568, 1319, 1568].forEach(function (f, k) { Snd.tone(f, 0.5, "sine", 0.045, k * 0.1); }); confetti(o, ["#ffffff", "#c9ecff", "#8fc4ec"], 80); break;
+        case "p_nutcracker": for (var dr = 0; dr < 7; dr++) Snd.noise(0.045, 0.4, 1500, [0, 0.12, 0.24, 0.3, 0.36, 0.48, 0.6][dr]); break;
+        case "p_elf": for (var eb = 0; eb < 8; eb++) Snd.tone(eb % 2 ? 2637 : 3136, 0.1, "sine", 0.035, eb * 0.07); break;
+        case "p_gingerbread": [659, 784, 659, 988].forEach(function (f, k) { Snd.tone(f, 0.12, "triangle", 0.08, k * 0.1); }); confetti(o, ["#a9682f", "#ffffff", "#c8473b"], 40); break;
         case "g_snowmaiden": o.userData.act.kind = "jump"; [1319, 1568, 1760, 2093].forEach(function (f, k) { Snd.tone(f, 0.4, "sine", 0.05, k * 0.1); }); break;
         case "g_mandarins": confetti(o, ["#f08a1c", "#ffb347", "#3f8a4f"], 50); Snd.tone(500, 0.1, "sine", 0.1, 0, 900); break;
         case "g_gata": confetti(o, ["#e3a85a", "#c98a3e", "#fff4e2"], 45); Snd.tone(392, 0.12, "triangle", 0.08); Snd.tone(523, 0.16, "triangle", 0.08, 0.1); break;
@@ -1130,10 +1456,12 @@
     }
 
     /* ---------- editing API ---------- */
-    function changed() { if (opts.onChange) opts.onChange(getLayout()); }
+    function changed() { gridNow = null; if (opts.onChange) opts.onChange(getLayout()); }
     function select(i) { selected = i; updateMarker(); if (opts.onSelect) opts.onSelect(i >= 0 ? layout.items[i][0] : null); }
     function add(type) {
       if (!CATALOG[type] || layout.items.length >= 40) return false;
+      if (CATALOG[type].person && layout.items.filter(isPerson).length >= MAX_PEOPLE) return false;
+      syncPeople();
       var it = freeSpot(type); if (!it) return false;
       layout.items.push(it); rebuild(); select(layout.items.length - 1); changed();
       var o = objs[objs.length - 1]; o.scale.setScalar(0.01); o.userData.pop = performance.now();
@@ -1141,6 +1469,7 @@
     }
     function rotate() {
       if (selected < 0) return;
+      settle(selected);
       var it = layout.items[selected];
       if (CATALOG[it[0]].wall) {
         var here = spotCentre([it[1], it[2], it[3]]), pick = null, pd = 1e9;
@@ -1276,6 +1605,7 @@
         o.position.y = Math.abs(Math.sin(t * 2.2 + ud.bobT)) * 0.06 + w * Math.abs(Math.sin(w * 18)) * 0.25;
         o.rotation.y = ud.baseRot + Math.sin(t * 1.3 + ud.bobT) * 0.08 + w * Math.sin(w * 30) * 0.3;
       });
+      walkFrame(now, t);
       objs.forEach(function (o) {
         if (o.userData.pop) { var k2 = Math.min(1, (now - o.userData.pop) / 380); o.scale.setScalar(k2 < 1 ? 1 + Math.sin(k2 * Math.PI) * 0.15 - (1 - k2) * 0.9 : 1); if (k2 >= 1) o.userData.pop = 0; }
         else if (o.userData.act) {
@@ -1341,5 +1671,5 @@
     };
   }
 
-  window.Room = { create: create, thumbnails: thumbnails, randomRoom: randomRoom, TEMPLATES: Object.keys(TEMPLATES), CATALOG: CATALOG, ORDER: ORDER, GIFT_ORDER: GIFT_ORDER, WALLS: Object.keys(WALLS), FLOORS: FLOORS, DEFAULT: DEFAULT };
+  window.Room = { create: create, thumbnails: thumbnails, randomRoom: randomRoom, TEMPLATES: Object.keys(TEMPLATES), CATALOG: CATALOG, ORDER: ORDER, PEOPLE: PEOPLE, MAX_PEOPLE: MAX_PEOPLE, GIFT_ORDER: GIFT_ORDER, WALLS: Object.keys(WALLS), FLOORS: FLOORS, DEFAULT: DEFAULT };
 })();

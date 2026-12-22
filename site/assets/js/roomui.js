@@ -47,13 +47,18 @@
   function buildDock() {
     if (built) return; built = true;
     var thumbs = window.Room.thumbnails(84);
-    $("rmItems").innerHTML = window.Room.ORDER.map(function (k) {
-      return '<button type="button" class="rm-item" data-add="' + k + '">' +
+    var people = window.Room.PEOPLE; // the people come first: they live in the home and walk around
+    $("rmItems").innerHTML = people.concat(window.Room.ORDER).map(function (k) {
+      return '<button type="button" class="rm-item' + (people.indexOf(k) >= 0 ? " is-person" : "") + '" data-add="' + k + '">' +
         (thumbs[k] ? '<img src="' + thumbs[k] + '" alt="">' : "") + "<span>" + esc(t("room.items." + k)) + "</span></button>";
     }).join("");
     $("rmItems").addEventListener("click", function (e) {
       var b = e.target.closest("[data-add]"); if (!b || !room) return;
-      if (!room.add(b.getAttribute("data-add"))) A.toast(t("room.full"));
+      var type = b.getAttribute("data-add"), R = window.Room;
+      if (!room.add(type)) {
+        var many = R.PEOPLE.indexOf(type) >= 0 && room.getLayout().items.filter(function (it) { return R.PEOPLE.indexOf(it[0]) >= 0; }).length >= R.MAX_PEOPLE;
+        A.toast(many ? t("room.people_full", { n: R.MAX_PEOPLE }) : t("room.full"));
+      }
       syncStyles();
     });
     ov.querySelectorAll("[data-tpl]").forEach(function (b) { b.addEventListener("click", function () { if (room) { room.useTemplate(b.getAttribute("data-tpl")); syncStyles(); } }); });

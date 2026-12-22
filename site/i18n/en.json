@@ -318,6 +318,7 @@
     "music_stop": "Stop the music",
     "music_play": "Play",
     "music_pause": "Pause",
+    "people_full": "Up to {n} characters can live in one home",
     "full": "There's no more space for that",
     "hint": "Tap an item to select it, drag to move it. Drag empty space to turn the view.",
     "kicker_edit": "Your home",
@@ -334,6 +335,13 @@
       "tile": "Tiles"
     },
     "items": {
+      "p_santa": "Santa Claus",
+      "p_scrooge": "Scrooge",
+      "p_nazar": "Brave Nazar",
+      "p_snowqueen": "Snow Queen",
+      "p_nutcracker": "Nutcracker",
+      "p_elf": "Elf",
+      "p_gingerbread": "Gingerbread man",
       "tree": "Tree",
       "tree_small": "Small tree",
       "sofa": "Sofa",
